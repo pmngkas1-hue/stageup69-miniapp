@@ -146,10 +146,12 @@
       background: rgba(255,255,255,0.03); cursor: pointer; display: flex; flex-direction: column; gap: 6px;
     }
     .pkg-card.selected { border-color: var(--gold); background: rgba(250,204,21,0.08); }
-    .pkg-top { display: flex; justify-content: space-between; align-items: center; }
+    .pkg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .pkg-title { font-weight: 700; font-size: 0.96rem; }
     .pkg-perks { font-size: 0.78rem; color: #d1d5db; line-height: 1.45; }
-    .pkg-price { font-weight: 800; font-size: 0.98rem; color: var(--gold); white-space: nowrap; }
+    .pkg-price-wrap { text-align: right; white-space: nowrap; }
+    .pkg-price { font-weight: 800; font-size: 0.96rem; color: var(--gold); }
+    .pkg-stars { font-size: 0.75rem; color: #93c5fd; font-weight: 700; margin-top: 2px; }
     .pkg-badge { display: inline-block; font-size: 0.63rem; font-weight: 800; background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 6px; margin-left: 5px; }
 
     /* Modal Pop-up IT'S A MATCH! */
@@ -289,7 +291,7 @@
   </div>
 </div>
 
-<!-- Modal Pilihan Paket VIP (3 Tier) -->
+<!-- Modal Pilihan Paket VIP (3 Tier + Harga Telegram Stars) -->
 <div class="modal-overlay" id="vipModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -297,31 +299,40 @@
       <button class="modal-close" onclick="closeVipModal()">✕</button>
     </div>
     <div class="pkg-list">
-      <div class="pkg-card" data-pkg="basic" data-name="7 Hari (Basic)" data-price="Rp 10.000" onclick="selectPkg(this)">
+      <div class="pkg-card" data-pkg="basic" data-name="7 Hari (Basic)" data-price="Rp 10.000" data-stars="45" onclick="selectPkg(this)">
         <div class="pkg-top">
           <div class="pkg-title">7 Hari (Basic)</div>
-          <div class="pkg-price">Rp 10.000</div>
+          <div class="pkg-price-wrap">
+            <div class="pkg-price">Rp 10.000</div>
+            <div class="pkg-stars">⭐ 45 Stars</div>
+          </div>
         </div>
         <div class="pkg-perks">✓ Unlimited Like<br>✓ Badge VIP 👑</div>
       </div>
 
-      <div class="pkg-card selected" data-pkg="populer" data-name="30 Hari (Populer)" data-price="Rp 25.000" onclick="selectPkg(this)">
+      <div class="pkg-card selected" data-pkg="populer" data-name="30 Hari (Populer)" data-price="Rp 25.000" data-stars="110" onclick="selectPkg(this)">
         <div class="pkg-top">
           <div class="pkg-title">30 Hari (Populer) <span class="pkg-badge">POPULER</span></div>
-          <div class="pkg-price">Rp 25.000</div>
+          <div class="pkg-price-wrap">
+            <div class="pkg-price">Rp 25.000</div>
+            <div class="pkg-stars">⭐ 110 Stars</div>
+          </div>
         </div>
         <div class="pkg-perks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 8x ⭐<br>✓ Lihat Siapa yang Like Kamu</div>
       </div>
 
-      <div class="pkg-card" data-pkg="sultan" data-name="30 Hari (Sultan)" data-price="Rp 60.000" onclick="selectPkg(this)">
+      <div class="pkg-card" data-pkg="sultan" data-name="30 Hari (Sultan)" data-price="Rp 60.000" data-stars="250" onclick="selectPkg(this)">
         <div class="pkg-top">
           <div class="pkg-title">30 Hari (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span></div>
-          <div class="pkg-price">Rp 60.000</div>
+          <div class="pkg-price-wrap">
+            <div class="pkg-price">Rp 60.000</div>
+            <div class="pkg-stars">⭐ 250 Stars</div>
+          </div>
         </div>
         <div class="pkg-perks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 15x ⭐<br>✓ Lihat Siapa yang Like Kamu<br>✓ <b>Profile Boost</b> (tetap muncul acak walau sudah di-unlike)</div>
       </div>
     </div>
-    <button class="btn-primary" id="btnCheckout" onclick="proceedPayment()">Lanjut Bayar — Rp 25.000</button>
+    <button class="btn-primary" id="btnCheckout" onclick="proceedPayment()">Lanjut Bayar — Rp 25.000 / ⭐ 110</button>
   </div>
 </div>
 
@@ -331,6 +342,9 @@
   const FREE_LIKE_LIMIT = 20;
   const RESET_HOURS = 8;
   const MAX_PHOTOS = 6;
+
+  // Isi URL backend pembuat invoice Telegram Stars kamu di sini nanti (opsional)
+  const STARS_INVOICE_API = "";
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const tg = window.Telegram?.WebApp;
@@ -343,7 +357,7 @@
   let deck = [];
   let activePhotoIdx = 0;
   let activeMatchId = null;
-  let lastMatchedData = null; // { matchId, name }
+  let lastMatchedData = null;
   let currentPhotoUrl = 'https://placehold.co/600x800/1a1d24/fff?text=StageUp69';
   let editPhotos = [];
   let myGender = 'male';
@@ -357,7 +371,7 @@
   let myLng = null;
   let isAnimating = false;
 
-  let selectedPkg = { id: 'populer', name: '30 Hari (Populer)', price: 'Rp 25.000' };
+  let selectedPkg = { id: 'populer', name: '30 Hari (Populer)', price: 'Rp 25.000', stars: 110 };
 
   function canSeeLikes() {
     return myVipTier === 'populer' || myVipTier === 'sultan';
@@ -392,12 +406,46 @@
   function selectPkg(el) {
     document.querySelectorAll('.pkg-card').forEach(c => c.classList.remove('selected'));
     el.classList.add('selected');
-    selectedPkg = { id: el.dataset.pkg, name: el.dataset.name, price: el.dataset.price };
-    document.getElementById('btnCheckout').textContent = `Lanjut Bayar — ${selectedPkg.price}`;
+    selectedPkg = {
+      id: el.dataset.pkg,
+      name: el.dataset.name,
+      price: el.dataset.price,
+      stars: parseInt(el.dataset.stars, 10)
+    };
+    document.getElementById('btnCheckout').textContent = `Lanjut Bayar — ${selectedPkg.price} / ⭐ ${selectedPkg.stars}`;
   }
 
-  function proceedPayment() {
-    alert(`Paket dipilih: ${selectedPkg.name} (${selectedPkg.price})\nID Telegram: ${MY_ID}\n\nIntegrasi pembayaran otomatis (QRIS / Stars) siap disambungkan.`);
+  async function proceedPayment() {
+    if (STARS_INVOICE_API && tg?.openInvoice) {
+      try {
+        const res = await fetch(STARS_INVOICE_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: MY_ID,
+            pkg_id: selectedPkg.id,
+            pkg_name: selectedPkg.name,
+            stars: selectedPkg.stars
+          })
+        });
+        const data = await res.json();
+        if (data.invoice_link) {
+          tg.openInvoice(data.invoice_link, (status) => {
+            if (status === 'paid') {
+              closeVipModal();
+              alert(`🎉 Pembayaran ${selectedPkg.name} berhasil! VIP kamu segera aktif.`);
+              init();
+            }
+          });
+          return;
+        }
+      } catch (e) {
+        alert('Gagal membuat tagihan Telegram Stars: ' + e.message);
+        return;
+      }
+    }
+
+    alert(`Paket dipilih: ${selectedPkg.name}\nHarga: ${selectedPkg.price} / ⭐ ${selectedPkg.stars} Stars\nID Telegram: ${MY_ID}\n\nIntegrasi pembayaran otomatis (QRIS / Telegram Stars) siap disambungkan.`);
   }
 
   function getUserPhotos(u) {
