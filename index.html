@@ -19,46 +19,43 @@
     body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     
     /* Navigasi Tab */
-    header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .brand { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
-    .tabs { display: flex; gap: 8px; }
-    .tab-btn { background: rgba(255,255,255,0.08); color: var(--text); border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
+    header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .brand { font-size: 1.05rem; font-weight: 800; color: var(--accent); }
+    .tabs { display: flex; gap: 6px; }
+    .tab-btn { background: rgba(255,255,255,0.08); color: var(--text); border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
     .tab-btn.active { background: var(--accent); font-weight: 700; }
 
     /* Views */
     .view { flex: 1; display: none; flex-direction: column; overflow-y: auto; padding: 16px; }
     .view.active { display: flex; }
 
+    /* Info Sisa Limit Like */
+    .limit-badge {
+      text-align: center; font-size: 0.8rem; color: var(--hint);
+      margin-bottom: 10px; background: rgba(255,255,255,0.06);
+      padding: 6px 12px; border-radius: 99px; align-self: center;
+    }
+    .limit-badge.vip { color: #facc15; background: rgba(250,204,21,0.12); font-weight: 600; }
+
     /* Form Profil */
     .form-box { display: flex; flex-direction: column; gap: 12px; max-width: 400px; margin: auto; width: 100%; }
-    .photo-picker {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      margin-bottom: 4px;
-    }
-    .avatar-preview {
-      width: 110px; height: 110px; border-radius: 50%; object-fit: cover;
-      background: var(--card-bg); border: 2px solid var(--accent);
-    }
-    .btn-upload {
-      background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(255,255,255,0.18);
-      padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; cursor: pointer;
-    }
+    .photo-picker { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .avatar-preview { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: var(--card-bg); border: 2px solid var(--accent); }
+    .btn-upload { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; cursor: pointer; }
     .form-box input[type="text"],
     .form-box input[type="number"],
+    .form-box select,
     .form-box textarea {
       width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
       background: var(--card-bg); color: var(--text); font-size: 0.95rem;
     }
-    .btn-primary {
-      width: 100%; padding: 12px; border-radius: 10px; border: none;
-      background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer;
-    }
+    .btn-primary { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Kartu Swipe */
     .card-wrap { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; }
     .card {
-      width: 100%; max-width: 360px; height: 430px; background: var(--card-bg);
+      width: 100%; max-width: 360px; height: 410px; background: var(--card-bg);
       border-radius: 20px; overflow: hidden; position: relative; display: flex; flex-direction: column; justify-content: flex-end;
       box-shadow: 0 12px 28px rgba(0,0,0,0.45);
     }
@@ -66,16 +63,13 @@
     .card-info { position: relative; z-index: 2; padding: 18px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); color: #fff; }
     .card-info h3 { font-size: 1.4rem; }
     .card-info p { font-size: 0.9rem; color: #e5e7eb; margin-top: 4px; }
-    .actions { display: flex; justify-content: center; gap: 28px; padding-top: 16px; }
+    .actions { display: flex; justify-content: center; gap: 28px; padding-top: 14px; }
     .circle-btn { width: 58px; height: 58px; border-radius: 50%; border: none; font-size: 1.4rem; cursor: pointer; }
     .btn-nope { background: #262933; color: var(--accent); }
     .btn-like { background: var(--accent); color: #fff; }
 
-    /* List Match & Chat */
-    .match-item {
-      display: flex; align-items: center; gap: 12px; background: var(--card-bg);
-      padding: 12px; border-radius: 12px; margin-bottom: 10px; cursor: pointer;
-    }
+    /* List Match, Likes & Chat */
+    .match-item { display: flex; align-items: center; gap: 12px; background: var(--card-bg); padding: 12px; border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
     .match-item img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
     .chat-box { flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-bottom: 10px; }
     .msg { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 0.9rem; }
@@ -91,6 +85,7 @@
   <div class="brand">🔥 StageUp69</div>
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('discover')">Cari</button>
+    <button class="tab-btn" onclick="switchTab('likes')">Likes</button>
     <button class="tab-btn" onclick="switchTab('matches')">Match</button>
     <button class="tab-btn" onclick="switchTab('profile')">Profil</button>
   </div>
@@ -109,6 +104,10 @@
     </div>
 
     <input type="text" id="pName" placeholder="Nama Panggilan">
+    <select id="pGender">
+      <option value="male">Laki-laki (Male)</option>
+      <option value="female">Perempuan (Female)</option>
+    </select>
     <input type="number" id="pAge" placeholder="Umur (contoh: 22)">
     <textarea id="pBio" rows="3" placeholder="Bio singkat kamu..."></textarea>
     <button class="btn-primary" id="btnSave" onclick="saveProfile()">Simpan Profil</button>
@@ -117,11 +116,17 @@
 
 <!-- View: Swipe / Cari Match -->
 <div class="view active" id="view-discover">
+  <div class="limit-badge" id="limitBadge">Memuat kuota...</div>
   <div class="card-wrap" id="cardWrap">Memuat profil...</div>
   <div class="actions">
     <button class="circle-btn btn-nope" onclick="handleSwipe('pass')">✕</button>
     <button class="circle-btn btn-like" onclick="handleSwipe('like')">❤</button>
   </div>
+</div>
+
+<!-- View: Siapa yang Like Kamu (Fitur Premium) -->
+<div class="view" id="view-likes">
+  <div id="likesList">Memuat likes...</div>
 </div>
 
 <!-- View: Daftar Match -->
@@ -145,6 +150,7 @@
 <script>
   const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
+  const FREE_DAILY_LIKE_LIMIT = 20;
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const tg = window.Telegram?.WebApp;
@@ -158,6 +164,9 @@
   let activeMatchId = null;
   let currentPhotoUrl = 'https://placehold.co/600x800/1a1d24/fff?text=StageUp69';
   let selectedFile = null;
+  let myGender = 'male';
+  let isMePremium = false;
+  let todayLikesUsed = 0;
 
   function previewPhoto(event) {
     const file = event.target.files[0];
@@ -170,6 +179,29 @@
     reader.readAsDataURL(file);
   }
 
+  async function refreshLikeQuota() {
+    const badge = document.getElementById('limitBadge');
+    if (isMePremium) {
+      badge.className = 'limit-badge vip';
+      badge.textContent = '👑 VIP — Unlimited Like';
+      return;
+    }
+
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const { count } = await db.from('swipes')
+      .select('*', { count: 'exact', head: true })
+      .eq('from_user_id', MY_ID)
+      .eq('action', 'like')
+      .gte('created_at', startOfDay.toISOString());
+
+    todayLikesUsed = count || 0;
+    const sisa = Math.max(0, FREE_DAILY_LIKE_LIMIT - todayLikesUsed);
+    badge.className = 'limit-badge';
+    badge.textContent = `Sisa Like hari ini: ${sisa} / ${FREE_DAILY_LIKE_LIMIT}`;
+  }
+
   async function init() {
     const { data: me } = await db.from('profiles').select('*').eq('id', MY_ID).maybeSingle();
     if (!me) {
@@ -177,12 +209,16 @@
       switchTab('profile');
     } else {
       document.getElementById('pName').value = me.name;
+      document.getElementById('pGender').value = me.gender || 'male';
       document.getElementById('pAge').value = me.age || '';
       document.getElementById('pBio').value = me.bio || '';
+      myGender = me.gender || 'male';
+      isMePremium = !!me.is_premium;
       if (me.photo_url) {
         currentPhotoUrl = me.photo_url;
         document.getElementById('photoPreview').src = me.photo_url;
       }
+      await refreshLikeQuota();
       loadDeck();
     }
   }
@@ -191,12 +227,14 @@
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(`view-${tab}`).classList.add('active');
-    if (tab === 'discover') loadDeck();
+    if (tab === 'discover') { refreshLikeQuota(); loadDeck(); }
+    if (tab === 'likes') loadLikes();
     if (tab === 'matches') loadMatches();
   }
 
   async function saveProfile() {
     const name = document.getElementById('pName').value.trim();
+    const gender = document.getElementById('pGender').value;
     const age = parseInt(document.getElementById('pAge').value) || 20;
     const bio = document.getElementById('pBio').value.trim();
     if (!name) return alert('Nama wajib diisi!');
@@ -207,7 +245,6 @@
 
     let finalPhotoUrl = currentPhotoUrl;
 
-    // Upload foto ke Supabase Storage jika user memilih file baru
     if (selectedFile) {
       const ext = selectedFile.name.split('.').pop() || 'jpg';
       const filePath = `${MY_ID}-${Date.now()}.${ext}`;
@@ -228,23 +265,30 @@
     }
 
     const { error } = await db.from('profiles').upsert({
-      id: MY_ID, name, username: MY_USERNAME, age, bio, photo_url: finalPhotoUrl
+      id: MY_ID, name, username: MY_USERNAME, gender, age, bio, photo_url: finalPhotoUrl
     });
 
     btn.disabled = false;
     btn.textContent = 'Simpan Profil';
 
     if (error) return alert('Gagal simpan: ' + error.message);
+    myGender = gender;
     alert('Profil tersimpan!');
     switchTab('discover');
   }
 
   async function loadDeck() {
-    const wrap = document.getElementById('cardWrap');
     const { data: swiped } = await db.from('swipes').select('to_user_id').eq('from_user_id', MY_ID);
     const excludeIds = [MY_ID, ...(swiped || []).map(s => s.to_user_id)];
 
-    const { data: users } = await db.from('profiles').select('*').not('id', 'in', `(${excludeIds.join(',')})`).limit(20);
+    const targetGender = myGender === 'male' ? 'female' : 'male';
+
+    const { data: users } = await db.from('profiles')
+      .select('*')
+      .eq('gender', targetGender)
+      .not('id', 'in', `(${excludeIds.join(',')})`)
+      .limit(20);
+
     deck = users || [];
     renderCard();
   }
@@ -252,15 +296,16 @@
   function renderCard() {
     const wrap = document.getElementById('cardWrap');
     if (deck.length === 0) {
-      wrap.innerHTML = `<p style="color:var(--hint);text-align:center;">Belum ada user baru lagi.<br>Ajak teman buka bot ini!</p>`;
+      wrap.innerHTML = `<p style="color:var(--hint);text-align:center;">Belum ada profil baru lagi.<br>Ajak teman buka bot ini!</p>`;
       return;
     }
     const u = deck[0];
+    const badge = u.is_premium ? ' <span title="VIP Member">👑</span>' : '';
     wrap.innerHTML = `
       <div class="card">
         <img src="${u.photo_url}" alt="${u.name}">
         <div class="card-info">
-          <h3>${u.name}, ${u.age || ''}</h3>
+          <h3>${u.name}${badge}, ${u.age || ''}</h3>
           <p>${u.bio || 'Belum ada bio.'}</p>
         </div>
       </div>`;
@@ -268,12 +313,23 @@
 
   async function handleSwipe(action) {
     if (deck.length === 0) return;
+
+    // Cek limit 20x Like per hari untuk user gratis
+    if (action === 'like' && !isMePremium && todayLikesUsed >= FREE_DAILY_LIKE_LIMIT) {
+      alert(`Limit harian ${FREE_DAILY_LIKE_LIMIT}x Like sudah habis! Upgrade ke VIP 👑 untuk Unlimited Like.`);
+      upgradePremium();
+      return;
+    }
+
     const target = deck.shift();
     renderCard();
 
     await db.from('swipes').insert({ from_user_id: MY_ID, to_user_id: target.id, action });
 
     if (action === 'like') {
+      todayLikesUsed++;
+      refreshLikeQuota();
+
       const { data: mutual } = await db.from('swipes')
         .select('*').eq('from_user_id', target.id).eq('to_user_id', MY_ID).eq('action', 'like').maybeSingle();
       if (mutual) {
@@ -283,6 +339,63 @@
         alert(`🎉 MATCH! Kamu dan ${target.name} saling menyukai!`);
       }
     }
+  }
+
+  async function loadLikes() {
+    const list = document.getElementById('likesList');
+    if (!isMePremium) {
+      list.innerHTML = `
+        <div style="text-align:center; padding: 32px 16px; background: var(--card-bg); border-radius: 16px;">
+          <div style="font-size: 2.5rem; margin-bottom: 10px;">👑</div>
+          <h3 style="margin-bottom: 8px;">Fitur StageUp69 VIP</h3>
+          <p style="color: var(--hint); font-size: 0.9rem; margin-bottom: 18px;">
+            • Unlimited Like setiap hari<br>
+            • Lihat siapa saja yang nge-like kamu<br>
+            • Badge Mahkota VIP 👑 eksklusif
+          </p>
+          <button class="btn-primary" onclick="upgradePremium()">Upgrade ke VIP</button>
+        </div>`;
+      return;
+    }
+
+    const { data: incoming } = await db.from('swipes')
+      .select('from_user_id')
+      .eq('to_user_id', MY_ID)
+      .eq('action', 'like');
+
+    if (!incoming || incoming.length === 0) {
+      list.innerHTML = `<p style="color:var(--hint);text-align:center;padding:24px;">Belum ada yang nge-like kamu.</p>`;
+      return;
+    }
+
+    const likerIds = incoming.map(i => i.from_user_id);
+    const { data: likers } = await db.from('profiles').select('*').in('id', likerIds);
+
+    list.innerHTML = (likers || []).map(u => `
+      <div class="match-item" onclick="likeBack(${u.id}, '${u.name}')">
+        <img src="${u.photo_url}">
+        <div style="flex:1;">
+          <strong>${u.name} ${u.is_premium ? '👑' : ''}</strong>
+          <div style="font-size:0.8rem;color:var(--hint);">Menyukai kamu • Ketuk untuk Match!</div>
+        </div>
+        <span style="color:var(--accent);font-size:1.2rem;">❤</span>
+      </div>
+    `).join('');
+  }
+
+  async function likeBack(targetId, targetName) {
+    await db.from('swipes').insert({ from_user_id: MY_ID, to_user_id: targetId, action: 'like' });
+    const u1 = Math.min(MY_ID, targetId);
+    const u2 = Math.max(MY_ID, targetId);
+    await db.from('matches').upsert({ user_1: u1, user_2: u2 });
+    alert(`🎉 MATCH! Kamu dan ${targetName} sekarang bisa chat!`);
+    switchTab('matches');
+  }
+
+  function upgradePremium() {
+    const adminLink = `https://t.me/StageUp69_bot`;
+    alert(`Untuk aktifkan VIP (ID kamu: ${MY_ID}), silakan hubungi admin.`);
+    if (tg) tg.openTelegramLink(adminLink);
   }
 
   async function loadMatches() {
@@ -299,7 +412,7 @@
       if (other) {
         html += `<div class="match-item" onclick="openChat('${m.id}', '${other.name}')">
           <img src="${other.photo_url}">
-          <div><strong>${other.name}</strong><div style="font-size:0.8rem;color:var(--hint);">Ketuk untuk chat</div></div>
+          <div><strong>${other.name} ${other.is_premium ? '👑' : ''}</strong><div style="font-size:0.8rem;color:var(--hint);">Ketuk untuk chat</div></div>
         </div>`;
       }
     }
