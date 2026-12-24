@@ -37,7 +37,23 @@
     }
     .limit-badge.vip { color: #facc15; background: rgba(250,204,21,0.12); font-weight: 600; }
 
-    /* Form Profil */
+    /* Mode Lihat Profil */
+    .profile-card {
+      background: var(--card-bg); border-radius: 20px; padding: 24px 18px;
+      max-width: 400px; margin: auto; width: 100%; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .profile-card .avatar-preview { width: 120px; height: 120px; }
+    .profile-meta { font-size: 0.85rem; color: var(--hint); }
+    .profile-bio { font-size: 0.95rem; color: var(--text); margin: 4px 0 8px; line-height: 1.4; }
+    .vip-pill {
+      display: inline-block; padding: 4px 12px; border-radius: 99px;
+      font-size: 0.75rem; font-weight: 700;
+      background: rgba(250,204,21,0.15); color: #facc15;
+    }
+
+    /* Form Edit Profil */
     .form-box { display: flex; flex-direction: column; gap: 12px; max-width: 400px; margin: auto; width: 100%; }
     .photo-picker { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 4px; }
     .avatar-preview { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: var(--card-bg); border: 2px solid var(--accent); }
@@ -50,6 +66,7 @@
       background: var(--card-bg); color: var(--text); font-size: 0.95rem;
     }
     .btn-primary { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .btn-secondary { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: var(--text); font-weight: 600; font-size: 0.95rem; cursor: pointer; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Kartu Swipe */
@@ -84,22 +101,34 @@
 <header>
   <div class="brand">🔥 StageUp69</div>
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('discover')">Cari</button>
-    <button class="tab-btn" onclick="switchTab('likes')">Likes</button>
-    <button class="tab-btn" onclick="switchTab('matches')">Match</button>
-    <button class="tab-btn" onclick="switchTab('profile')">Profil</button>
+    <button class="tab-btn active" data-tab="discover" onclick="switchTab('discover')">Cari</button>
+    <button class="tab-btn" data-tab="likes" onclick="switchTab('likes')">Likes</button>
+    <button class="tab-btn" data-tab="matches" onclick="switchTab('matches')">Match</button>
+    <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">Profil</button>
   </div>
 </header>
 
-<!-- View: Daftar / Edit Profil -->
+<!-- View: Profil (Mode Lihat & Mode Edit) -->
 <div class="view" id="view-profile">
-  <div class="form-box">
-    <h2 style="text-align:center;">Profil Kamu</h2>
+  <!-- Mode Lihat Profil -->
+  <div class="profile-card" id="profileViewMode">
+    <img id="pvPhoto" class="avatar-preview" src="https://placehold.co/300x300/1a1d24/fff?text=Foto" alt="Foto Profil">
+    <div id="pvBadge"></div>
+    <h2 id="pvName">Nama Kamu</h2>
+    <div class="profile-meta" id="pvMeta">Male • 20 th</div>
+    <div class="profile-bio" id="pvBio">Belum ada bio.</div>
+    <div class="profile-meta" id="pvId" style="font-size:0.75rem;">ID: -</div>
+    <button class="btn-primary" style="margin-top:8px;" onclick="toggleEditProfile(true)">✏️ Edit Profil</button>
+    <button class="btn-secondary" id="pvUpgradeBtn" onclick="upgradePremium()">👑 Upgrade ke VIP</button>
+  </div>
 
-    <!-- Pilih Foto dari Galeri -->
+  <!-- Mode Edit Profil -->
+  <div class="form-box" id="profileEditMode" style="display:none;">
+    <h2 style="text-align:center;">Edit Profil</h2>
+
     <div class="photo-picker">
       <img id="photoPreview" class="avatar-preview" src="https://placehold.co/300x300/1a1d24/fff?text=Foto" alt="Preview">
-      <label class="btn-upload" for="pPhotoFile">📷 Pilih Foto dari Galeri</label>
+      <label class="btn-upload" for="pPhotoFile">📷 Ganti Foto dari Galeri</label>
       <input type="file" id="pPhotoFile" accept="image/*" style="display:none;" onchange="previewPhoto(event)">
     </div>
 
@@ -110,7 +139,8 @@
     </select>
     <input type="number" id="pAge" placeholder="Umur (contoh: 22)">
     <textarea id="pBio" rows="3" placeholder="Bio singkat kamu..."></textarea>
-    <button class="btn-primary" id="btnSave" onclick="saveProfile()">Simpan Profil</button>
+    <button class="btn-primary" id="btnSave" onclick="saveProfile()">Simpan Perubahan</button>
+    <button class="btn-secondary" id="btnCancelEdit" onclick="toggleEditProfile(false)">Batal</button>
   </div>
 </div>
 
@@ -166,7 +196,9 @@
   let selectedFile = null;
   let myGender = 'male';
   let isMePremium = false;
+  let hasProfile = false;
   let todayLikesUsed = 0;
+  let myProfile = null;
 
   function previewPhoto(event) {
     const file = event.target.files[0];
@@ -177,6 +209,35 @@
       document.getElementById('photoPreview').src = e.target.result;
     };
     reader.readAsDataURL(file);
+  }
+
+  function renderProfileView() {
+    if (!myProfile) return;
+    document.getElementById('pvPhoto').src = myProfile.photo_url || currentPhotoUrl;
+    document.getElementById('pvName').textContent = myProfile.name || '-';
+    const genderLabel = (myProfile.gender === 'female') ? 'Perempuan' : 'Laki-laki';
+    document.getElementById('pvMeta').textContent = `${genderLabel} • ${myProfile.age || '-'} th`;
+    document.getElementById('pvBio').textContent = myProfile.bio || 'Belum ada bio.';
+    document.getElementById('pvId').textContent = `ID Telegram: ${MY_ID}`;
+    document.getElementById('pvBadge').innerHTML = myProfile.is_premium
+      ? '<span class="vip-pill">👑 Member VIP</span>'
+      : '';
+    document.getElementById('pvUpgradeBtn').style.display = myProfile.is_premium ? 'none' : 'block';
+  }
+
+  function toggleEditProfile(editing) {
+    if (!editing && !hasProfile) return; // User baru wajib isi profil dulu
+    document.getElementById('profileViewMode').style.display = editing ? 'none' : 'flex';
+    document.getElementById('profileEditMode').style.display = editing ? 'flex' : 'none';
+    document.getElementById('btnCancelEdit').style.display = hasProfile ? 'block' : 'none';
+    if (editing && myProfile) {
+      document.getElementById('pName').value = myProfile.name || '';
+      document.getElementById('pGender').value = myProfile.gender || 'male';
+      document.getElementById('pAge').value = myProfile.age || '';
+      document.getElementById('pBio').value = myProfile.bio || '';
+      document.getElementById('photoPreview').src = myProfile.photo_url || currentPhotoUrl;
+      selectedFile = null;
+    }
   }
 
   async function refreshLikeQuota() {
@@ -205,19 +266,18 @@
   async function init() {
     const { data: me } = await db.from('profiles').select('*').eq('id', MY_ID).maybeSingle();
     if (!me) {
+      hasProfile = false;
       document.getElementById('pName').value = tgUser?.first_name || '';
+      toggleEditProfile(true);
       switchTab('profile');
     } else {
-      document.getElementById('pName').value = me.name;
-      document.getElementById('pGender').value = me.gender || 'male';
-      document.getElementById('pAge').value = me.age || '';
-      document.getElementById('pBio').value = me.bio || '';
+      hasProfile = true;
+      myProfile = me;
       myGender = me.gender || 'male';
       isMePremium = !!me.is_premium;
-      if (me.photo_url) {
-        currentPhotoUrl = me.photo_url;
-        document.getElementById('photoPreview').src = me.photo_url;
-      }
+      if (me.photo_url) currentPhotoUrl = me.photo_url;
+      renderProfileView();
+      toggleEditProfile(false);
       await refreshLikeQuota();
       loadDeck();
     }
@@ -225,11 +285,17 @@
 
   function switchTab(tab) {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
     document.getElementById(`view-${tab}`).classList.add('active');
     if (tab === 'discover') { refreshLikeQuota(); loadDeck(); }
     if (tab === 'likes') loadLikes();
     if (tab === 'matches') loadMatches();
+    if (tab === 'profile' && hasProfile) {
+      renderProfileView();
+      toggleEditProfile(false);
+    }
   }
 
   async function saveProfile() {
@@ -254,7 +320,7 @@
 
       if (uploadError) {
         btn.disabled = false;
-        btn.textContent = 'Simpan Profil';
+        btn.textContent = 'Simpan Perubahan';
         return alert('Gagal upload foto: ' + uploadError.message);
       }
 
@@ -264,17 +330,23 @@
       selectedFile = null;
     }
 
-    const { error } = await db.from('profiles').upsert({
+    const updated = {
       id: MY_ID, name, username: MY_USERNAME, gender, age, bio, photo_url: finalPhotoUrl
-    });
+    };
+
+    const { error } = await db.from('profiles').upsert(updated);
 
     btn.disabled = false;
-    btn.textContent = 'Simpan Profil';
+    btn.textContent = 'Simpan Perubahan';
 
     if (error) return alert('Gagal simpan: ' + error.message);
+
+    hasProfile = true;
     myGender = gender;
-    alert('Profil tersimpan!');
-    switchTab('discover');
+    myProfile = { ...(myProfile || {}), ...updated };
+    renderProfileView();
+    toggleEditProfile(false);
+    alert('Profil berhasil diperbarui!');
   }
 
   async function loadDeck() {
@@ -314,7 +386,6 @@
   async function handleSwipe(action) {
     if (deck.length === 0) return;
 
-    // Cek limit 20x Like per hari untuk user gratis
     if (action === 'like' && !isMePremium && todayLikesUsed >= FREE_DAILY_LIKE_LIMIT) {
       alert(`Limit harian ${FREE_DAILY_LIKE_LIMIT}x Like sudah habis! Upgrade ke VIP 👑 untuk Unlimited Like.`);
       upgradePremium();
