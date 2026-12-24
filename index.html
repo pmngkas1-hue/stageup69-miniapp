@@ -14,6 +14,7 @@
       --hint: var(--tg-theme-hint-color, #9ca3af);
       --accent: #ff4757;
       --gold: #facc15;
+      --blue: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -82,9 +83,10 @@
     .card-info h3 { font-size: 1.4rem; }
     .card-dist { font-size: 0.82rem; color: var(--gold); margin-top: 2px; font-weight: 600; }
     .card-info p { font-size: 0.9rem; color: #e5e7eb; margin-top: 4px; }
-    .actions { display: flex; justify-content: center; gap: 28px; padding-top: 14px; }
-    .circle-btn { width: 58px; height: 58px; border-radius: 50%; border: none; font-size: 1.4rem; cursor: pointer; }
+    .actions { display: flex; justify-content: center; align-items: center; gap: 20px; padding-top: 14px; }
+    .circle-btn { width: 56px; height: 56px; border-radius: 50%; border: none; font-size: 1.35rem; cursor: pointer; }
     .btn-nope { background: #262933; color: var(--accent); }
+    .btn-super { width: 48px; height: 48px; background: rgba(56,189,248,0.18); color: var(--blue); border: 1px solid rgba(56,189,248,0.4); font-size: 1.2rem; }
     .btn-like { background: var(--accent); color: #fff; }
 
     /* List Match, Likes & Chat */
@@ -99,15 +101,15 @@
 
     /* Modal Pilihan Paket VIP */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
       display: none; align-items: flex-end; justify-content: center; z-index: 999;
       padding: 12px;
     }
     .modal-overlay.show { display: flex; }
     .modal-sheet {
       width: 100%; max-width: 420px; background: var(--card-bg);
-      border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);
-      display: flex; flex-direction: column; gap: 12px;
+      border-radius: 20px; padding: 18px; border: 1px solid rgba(255,255,255,0.1);
+      display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; }
     .modal-close { background: rgba(255,255,255,0.1); border: none; color: var(--text); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
@@ -115,18 +117,17 @@
     .pkg-card {
       padding: 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.1);
       background: rgba(255,255,255,0.03); cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
-      position: relative;
+      display: flex; flex-direction: column; gap: 6px;
     }
     .pkg-card.selected { border-color: var(--gold); background: rgba(250,204,21,0.08); }
-    .pkg-title { font-weight: 700; font-size: 0.98rem; }
-    .pkg-desc { font-size: 0.78rem; color: var(--hint); margin-top: 2px; }
-    .pkg-price { font-weight: 800; font-size: 1rem; color: var(--gold); text-align: right; }
+    .pkg-top { display: flex; justify-content: space-between; align-items: center; }
+    .pkg-title { font-weight: 700; font-size: 0.96rem; }
+    .pkg-perks { font-size: 0.78rem; color: #d1d5db; line-height: 1.45; }
+    .pkg-price { font-weight: 800; font-size: 0.98rem; color: var(--gold); white-space: nowrap; }
     .pkg-badge {
-      display: inline-block; font-size: 0.65rem; font-weight: 800;
-      background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 6px; margin-left: 6px;
+      display: inline-block; font-size: 0.63rem; font-weight: 800;
+      background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 6px; margin-left: 5px;
     }
-    .vip-perks { font-size: 0.82rem; color: var(--hint); line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -150,6 +151,7 @@
     <div class="profile-meta" id="pvMeta">Laki-laki • 20 th</div>
     <div class="profile-meta" id="pvLoc">📍 Belum ada lokasi</div>
     <div class="profile-bio" id="pvBio">Belum ada bio.</div>
+    <div class="profile-meta" id="pvSuperLike" style="color:var(--blue);font-weight:600;"></div>
     <div class="profile-meta" id="pvId" style="font-size:0.75rem;">ID: -</div>
     <button class="btn-primary" style="margin-top:8px;" onclick="toggleEditProfile(true)">✏️ Edit Profil</button>
     <button class="btn-secondary" onclick="updateGPS(true)">📍 Perbarui Lokasi GPS</button>
@@ -182,11 +184,12 @@
   <div class="card-wrap" id="cardWrap">Memuat profil...</div>
   <div class="actions">
     <button class="circle-btn btn-nope" onclick="handleSwipe('pass')">✕</button>
+    <button class="circle-btn btn-super" title="Super Like" onclick="handleSwipe('superlike')">⭐</button>
     <button class="circle-btn btn-like" onclick="handleSwipe('like')">❤</button>
   </div>
 </div>
 
-<!-- View: Siapa yang Like Kamu (Fitur Premium) -->
+<!-- View: Siapa yang Like Kamu (Fitur Populer & Sultan) -->
 <div class="view" id="view-likes">
   <div id="likesList">Memuat likes...</div>
 </div>
@@ -209,39 +212,48 @@
   </div>
 </div>
 
-<!-- Modal Pilihan Paket VIP -->
+<!-- Modal Pilihan Paket VIP (3 Tier) -->
 <div class="modal-overlay" id="vipModal">
   <div class="modal-sheet">
     <div class="modal-header">
       <h3>👑 Pilih Paket StageUp69 VIP</h3>
       <button class="modal-close" onclick="closeVipModal()">✕</button>
     </div>
-    <div class="vip-perks">
-      ✓ Unlimited Like (tanpa tunggu reset 8 jam)<br>
-      ✓ Lihat siapa saja yang nge-like kamu<br>
-      ✓ Badge Mahkota VIP 👑 eksklusif di profil
-    </div>
     <div class="pkg-list">
-      <div class="pkg-card" data-pkg="7d" data-name="VIP 7 Hari" data-price="Rp 10.000" onclick="selectPkg(this)">
-        <div>
-          <div class="pkg-title">7 Hari</div>
-          <div class="pkg-desc">Cocok buat coba-coba</div>
+      <div class="pkg-card" data-pkg="basic" data-name="7 Hari (Basic)" data-price="Rp 10.000" onclick="selectPkg(this)">
+        <div class="pkg-top">
+          <div class="pkg-title">7 Hari (Basic)</div>
+          <div class="pkg-price">Rp 10.000</div>
         </div>
-        <div class="pkg-price">Rp 10.000</div>
+        <div class="pkg-perks">
+          ✓ Unlimited Like<br>
+          ✓ Badge VIP 👑
+        </div>
       </div>
-      <div class="pkg-card selected" data-pkg="30d" data-name="VIP 30 Hari" data-price="Rp 25.000" onclick="selectPkg(this)">
-        <div>
-          <div class="pkg-title">30 Hari <span class="pkg-badge">POPULER</span></div>
-          <div class="pkg-desc">Akses penuh 1 bulan</div>
+
+      <div class="pkg-card selected" data-pkg="populer" data-name="30 Hari (Populer)" data-price="Rp 25.000" onclick="selectPkg(this)">
+        <div class="pkg-top">
+          <div class="pkg-title">30 Hari (Populer) <span class="pkg-badge">POPULER</span></div>
+          <div class="pkg-price">Rp 25.000</div>
         </div>
-        <div class="pkg-price">Rp 25.000</div>
+        <div class="pkg-perks">
+          ✓ Unlimited Like + Badge VIP 👑<br>
+          ✓ Super Like 8x ⭐<br>
+          ✓ Lihat Siapa yang Like Kamu
+        </div>
       </div>
-      <div class="pkg-card" data-pkg="90d" data-name="VIP 90 Hari" data-price="Rp 60.000" onclick="selectPkg(this)">
-        <div>
-          <div class="pkg-title">90 Hari <span class="pkg-badge" style="background:#2ed573;color:#0f1115;">HEMAT 20%</span></div>
-          <div class="pkg-desc">Akses penuh 3 bulan</div>
+
+      <div class="pkg-card" data-pkg="sultan" data-name="30 Hari (Sultan)" data-price="Rp 60.000" onclick="selectPkg(this)">
+        <div class="pkg-top">
+          <div class="pkg-title">30 Hari (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span></div>
+          <div class="pkg-price">Rp 60.000</div>
         </div>
-        <div class="pkg-price">Rp 60.000</div>
+        <div class="pkg-perks">
+          ✓ Unlimited Like + Badge VIP 👑<br>
+          ✓ Super Like 15x ⭐<br>
+          ✓ Lihat Siapa yang Like Kamu<br>
+          ✓ <b>Profile Boost</b> (tetap muncul acak walau sudah di-unlike)
+        </div>
       </div>
     </div>
     <button class="btn-primary" id="btnCheckout" onclick="proceedPayment()">Lanjut Bayar — Rp 25.000</button>
@@ -252,7 +264,7 @@
   const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
   const FREE_LIKE_LIMIT = 20;
-  const RESET_HOURS = 8; // Reset setiap 8 jam sekali
+  const RESET_HOURS = 8;
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const tg = window.Telegram?.WebApp;
@@ -268,14 +280,19 @@
   let selectedFile = null;
   let myGender = 'male';
   let isMePremium = false;
+  let myVipTier = 'free'; // 'free' | 'basic' | 'populer' | 'sultan'
+  let mySuperLikes = 0;
   let hasProfile = false;
   let likesUsedInWindow = 0;
-  let nextResetTime = null;
   let myProfile = null;
   let myLat = null;
   let myLng = null;
 
-  let selectedPkg = { id: '30d', name: 'VIP 30 Hari', price: 'Rp 25.000' };
+  let selectedPkg = { id: 'populer', name: '30 Hari (Populer)', price: 'Rp 25.000' };
+
+  function canSeeLikes() {
+    return myVipTier === 'populer' || myVipTier === 'sultan';
+  }
 
   function openVipModal() {
     document.getElementById('vipModal').classList.add('show');
@@ -297,7 +314,7 @@
   }
 
   function proceedPayment() {
-    alert(`Paket dipilih: ${selectedPkg.name} (${selectedPkg.price})\nID Telegram: ${MY_ID}\n\nIntegrasi pembayaran otomatis (QRIS / Stars) siap dipasang di langkah selanjutnya.`);
+    alert(`Paket dipilih: ${selectedPkg.name} (${selectedPkg.price})\nID Telegram: ${MY_ID}\n\nIntegrasi pembayaran otomatis (QRIS / Stars) siap disambungkan di langkah selanjutnya.`);
   }
 
   function calcDistanceKm(lat1, lon1, lat2, lon2) {
@@ -358,10 +375,11 @@
     document.getElementById('pvLoc').textContent = locParts.length ? `📍 ${locParts.join(' • ')}` : '📍 Belum ada lokasi';
     document.getElementById('pvBio').textContent = myProfile.bio || 'Belum ada bio.';
     document.getElementById('pvId').textContent = `ID Telegram: ${MY_ID}`;
-    document.getElementById('pvBadge').innerHTML = myProfile.is_premium
-      ? '<span class="vip-pill">👑 Member VIP</span>'
-      : '';
-    document.getElementById('pvUpgradeBtn').style.display = myProfile.is_premium ? 'none' : 'block';
+    document.getElementById('pvSuperLike').textContent = mySuperLikes > 0 ? `⭐ Sisa Super Like: ${mySuperLikes}x` : '';
+    const tierLabel = { basic: 'VIP Basic', populer: 'VIP Populer', sultan: 'VIP Sultan' }[myVipTier] || 'Member VIP';
+    document.getElementById('pvBadge').innerHTML = isMePremium ? `<span class="vip-pill">👑 ${tierLabel}</span>` : '';
+    document.getElementById('pvUpgradeBtn').style.display = (myVipTier === 'sultan') ? 'none' : 'block';
+    document.getElementById('pvUpgradeBtn').textContent = isMePremium ? '👑 Upgrade Paket VIP' : '👑 Upgrade ke VIP';
   }
 
   function toggleEditProfile(editing) {
@@ -390,8 +408,9 @@
   async function refreshLikeQuota() {
     const badge = document.getElementById('limitBadge');
     if (isMePremium) {
+      const superTxt = mySuperLikes > 0 ? ` • ⭐ ${mySuperLikes}` : '';
       badge.className = 'limit-badge vip';
-      badge.textContent = '👑 VIP — Unlimited Like';
+      badge.textContent = `👑 VIP — Unlimited Like${superTxt}`;
       return;
     }
 
@@ -410,12 +429,10 @@
 
     if (likesUsedInWindow >= FREE_LIKE_LIMIT) {
       const oldestLikeMs = new Date(list[0].created_at).getTime();
-      nextResetTime = oldestLikeMs + windowMs;
-      const waitMs = Math.max(0, nextResetTime - Date.now());
+      const waitMs = Math.max(0, (oldestLikeMs + windowMs) - Date.now());
       badge.className = 'limit-badge empty';
       badge.textContent = `Kuota Like habis (0/${FREE_LIKE_LIMIT}) • Reset dalam ${formatRemainingTime(waitMs)}`;
     } else {
-      nextResetTime = null;
       const sisa = FREE_LIKE_LIMIT - likesUsedInWindow;
       badge.className = 'limit-badge';
       badge.textContent = `Sisa Like: ${sisa} / ${FREE_LIKE_LIMIT} (reset tiap ${RESET_HOURS} jam)`;
@@ -435,6 +452,8 @@
       myProfile = me;
       myGender = me.gender || 'male';
       isMePremium = !!me.is_premium;
+      myVipTier = me.vip_tier || (me.is_premium ? 'basic' : 'free');
+      mySuperLikes = me.super_likes || 0;
       myLat = me.lat ?? null;
       myLng = me.lng ?? null;
       if (me.photo_url) currentPhotoUrl = me.photo_url;
@@ -515,24 +534,35 @@
   }
 
   async function loadDeck() {
-    const { data: swiped } = await db.from('swipes').select('to_user_id').eq('from_user_id', MY_ID);
-    const excludeIds = [MY_ID, ...(swiped || []).map(s => s.to_user_id)];
+    const { data: swiped } = await db.from('swipes').select('to_user_id, action').eq('from_user_id', MY_ID);
+    const likedIds = (swiped || []).filter(s => s.action === 'like' || s.action === 'superlike').map(s => s.to_user_id);
+    const passedIds = (swiped || []).filter(s => s.action === 'pass').map(s => s.to_user_id);
     const targetGender = myGender === 'male' ? 'female' : 'male';
 
     const { data: users } = await db.from('profiles')
       .select('*')
       .eq('gender', targetGender)
-      .not('id', 'in', `(${excludeIds.join(',')})`)
+      .neq('id', MY_ID)
       .limit(50);
 
-    deck = (users || []).map(u => ({
+    // Profile Boost: user Sultan tetap bisa muncul kembali secara acak walaupun pernah di-pass/unlike
+    const filtered = (users || []).filter(u => {
+      if (likedIds.includes(u.id)) return false;
+      if (passedIds.includes(u.id)) {
+        return u.vip_tier === 'sultan' && Math.random() < 0.5;
+      }
+      return true;
+    });
+
+    deck = filtered.map(u => ({
       ...u,
-      distanceKm: calcDistanceKm(myLat, myLng, u.lat, u.lng)
+      distanceKm: calcDistanceKm(myLat, myLng, u.lat, u.lng),
+      isBoosted: u.vip_tier === 'sultan'
     })).sort((a, b) => {
       if (a.distanceKm != null && b.distanceKm != null) return a.distanceKm - b.distanceKm;
       if (a.distanceKm != null) return -1;
       if (b.distanceKm != null) return 1;
-      return 0;
+      return Math.random() - 0.5;
     });
 
     renderCard();
@@ -568,6 +598,16 @@
   async function handleSwipe(action) {
     if (deck.length === 0) return;
 
+    if (action === 'superlike') {
+      if (mySuperLikes <= 0) {
+        alert('Kuota Super Like kamu habis! Upgrade ke paket Populer (8x) atau Sultan (15x).');
+        openVipModal();
+        return;
+      }
+      mySuperLikes--;
+      await db.from('profiles').update({ super_likes: mySuperLikes }).eq('id', MY_ID);
+    }
+
     if (action === 'like' && !isMePremium) {
       await refreshLikeQuota();
       if (likesUsedInWindow >= FREE_LIKE_LIMIT) {
@@ -581,31 +621,30 @@
 
     await db.from('swipes').insert({ from_user_id: MY_ID, to_user_id: target.id, action });
 
-    if (action === 'like') {
+    if (action === 'like' || action === 'superlike') {
       await refreshLikeQuota();
-
       const { data: mutual } = await db.from('swipes')
-        .select('*').eq('from_user_id', target.id).eq('to_user_id', MY_ID).eq('action', 'like').maybeSingle();
+        .select('*').eq('from_user_id', target.id).eq('to_user_id', MY_ID).in('action', ['like', 'superlike']).maybeSingle();
       if (mutual) {
         const u1 = Math.min(MY_ID, target.id);
         const u2 = Math.max(MY_ID, target.id);
         await db.from('matches').upsert({ user_1: u1, user_2: u2 });
         alert(`🎉 MATCH! Kamu dan ${target.name} saling menyukai!`);
+      } else if (action === 'superlike') {
+        alert(`⭐ Kamu mengirim Super Like ke ${target.name}!`);
       }
     }
   }
 
   async function loadLikes() {
     const list = document.getElementById('likesList');
-    if (!isMePremium) {
+    if (!canSeeLikes()) {
       list.innerHTML = `
         <div style="text-align:center; padding: 32px 16px; background: var(--card-bg); border-radius: 16px;">
           <div style="font-size: 2.5rem; margin-bottom: 10px;">👑</div>
-          <h3 style="margin-bottom: 8px;">Fitur StageUp69 VIP</h3>
+          <h3 style="margin-bottom: 8px;">Lihat Siapa yang Like Kamu</h3>
           <p style="color: var(--hint); font-size: 0.9rem; margin-bottom: 18px;">
-            • Unlimited Like (tanpa tunggu reset 8 jam)<br>
-            • Lihat siapa saja yang nge-like kamu<br>
-            • Badge Mahkota VIP 👑 eksklusif
+            Fitur ini tersedia di paket <b>30 Hari (Populer)</b> dan <b>30 Hari (Sultan)</b>.
           </p>
           <button class="btn-primary" onclick="openVipModal()">Lihat Pilihan Paket VIP</button>
         </div>`;
@@ -613,28 +652,30 @@
     }
 
     const { data: incoming } = await db.from('swipes')
-      .select('from_user_id')
+      .select('from_user_id, action')
       .eq('to_user_id', MY_ID)
-      .eq('action', 'like');
+      .in('action', ['like', 'superlike']);
 
     if (!incoming || incoming.length === 0) {
       list.innerHTML = `<p style="color:var(--hint);text-align:center;padding:24px;">Belum ada yang nge-like kamu.</p>`;
       return;
     }
 
-    const likerIds = incoming.map(i => i.from_user_id);
+    const likerIds = [...new Set(incoming.map(i => i.from_user_id))];
     const { data: likers } = await db.from('profiles').select('*').in('id', likerIds);
 
-    list.innerHTML = (likers || []).map(u => `
+    list.innerHTML = (likers || []).map(u => {
+      const isSuper = incoming.some(i => i.from_user_id === u.id && i.action === 'superlike');
+      return `
       <div class="match-item" onclick="likeBack(${u.id}, '${u.name}')">
         <img src="${u.photo_url}">
         <div style="flex:1;">
-          <strong>${u.name} ${u.is_premium ? '👑' : ''}</strong>
-          <div style="font-size:0.8rem;color:var(--hint);">Menyukai kamu • Ketuk untuk Match!</div>
+          <strong>${u.name} ${u.is_premium ? '👑' : ''} ${isSuper ? '⭐' : ''}</strong>
+          <div style="font-size:0.8rem;color:var(--hint);">${isSuper ? 'Mengirim Super Like!' : 'Menyukai kamu'} • Ketuk untuk Match!</div>
         </div>
         <span style="color:var(--accent);font-size:1.2rem;">❤</span>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
   async function likeBack(targetId, targetName) {
