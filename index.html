@@ -31,7 +31,21 @@
 
     /* Form Profil */
     .form-box { display: flex; flex-direction: column; gap: 12px; max-width: 400px; margin: auto; width: 100%; }
-    .form-box input, .form-box textarea {
+    .photo-picker {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      margin-bottom: 4px;
+    }
+    .avatar-preview {
+      width: 110px; height: 110px; border-radius: 50%; object-fit: cover;
+      background: var(--card-bg); border: 2px solid var(--accent);
+    }
+    .btn-upload {
+      background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(255,255,255,0.18);
+      padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; cursor: pointer;
+    }
+    .form-box input[type="text"],
+    .form-box input[type="number"],
+    .form-box textarea {
       width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
       background: var(--card-bg); color: var(--text); font-size: 0.95rem;
     }
@@ -39,6 +53,7 @@
       width: 100%; padding: 12px; border-radius: 10px; border: none;
       background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer;
     }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     /* Kartu Swipe */
     .card-wrap { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; }
@@ -85,11 +100,18 @@
 <div class="view" id="view-profile">
   <div class="form-box">
     <h2 style="text-align:center;">Profil Kamu</h2>
+
+    <!-- Pilih Foto dari Galeri -->
+    <div class="photo-picker">
+      <img id="photoPreview" class="avatar-preview" src="https://placehold.co/300x300/1a1d24/fff?text=Foto" alt="Preview">
+      <label class="btn-upload" for="pPhotoFile">📷 Pilih Foto dari Galeri</label>
+      <input type="file" id="pPhotoFile" accept="image/*" style="display:none;" onchange="previewPhoto(event)">
+    </div>
+
     <input type="text" id="pName" placeholder="Nama Panggilan">
     <input type="number" id="pAge" placeholder="Umur (contoh: 22)">
     <textarea id="pBio" rows="3" placeholder="Bio singkat kamu..."></textarea>
-    <input type="url" id="pPhoto" placeholder="Link Foto Profil (https://...)">
-    <button class="btn-primary" onclick="saveProfile()">Simpan Profil</button>
+    <button class="btn-primary" id="btnSave" onclick="saveProfile()">Simpan Profil</button>
   </div>
 </div>
 
@@ -121,10 +143,8 @@
 </div>
 
 <script>
-  // === CREDENTIALS SUPABASE STAGEUP69 ===
   const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
-  // ======================================
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const tg = window.Telegram?.WebApp;
@@ -136,6 +156,19 @@
 
   let deck = [];
   let activeMatchId = null;
+  let currentPhotoUrl = 'https://placehold.co/600x800/1a1d24/fff?text=StageUp69';
+  let selectedFile = null;
+
+  function previewPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById('photoPreview').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function init() {
     const { data: me } = await db.from('profiles').select('*').eq('id', MY_ID).maybeSingle();
@@ -146,7 +179,10 @@
       document.getElementById('pName').value = me.name;
       document.getElementById('pAge').value = me.age || '';
       document.getElementById('pBio').value = me.bio || '';
-      document.getElementById('pPhoto').value = me.photo_url || '';
+      if (me.photo_url) {
+        currentPhotoUrl = me.photo_url;
+        document.getElementById('photoPreview').src = me.photo_url;
+      }
       loadDeck();
     }
   }
@@ -163,10 +199,41 @@
     const name = document.getElementById('pName').value.trim();
     const age = parseInt(document.getElementById('pAge').value) || 20;
     const bio = document.getElementById('pBio').value.trim();
-    const photo_url = document.getElementById('pPhoto').value.trim() || 'https://placehold.co/600x800/1a1d24/fff?text=StageUp69';
     if (!name) return alert('Nama wajib diisi!');
 
-    const { error } = await db.from('profiles').upsert({ id: MY_ID, name, username: MY_USERNAME, age, bio, photo_url });
+    const btn = document.getElementById('btnSave');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+
+    let finalPhotoUrl = currentPhotoUrl;
+
+    // Upload foto ke Supabase Storage jika user memilih file baru
+    if (selectedFile) {
+      const ext = selectedFile.name.split('.').pop() || 'jpg';
+      const filePath = `${MY_ID}-${Date.now()}.${ext}`;
+      const { error: uploadError } = await db.storage
+        .from('avatars')
+        .upload(filePath, selectedFile, { upsert: true });
+
+      if (uploadError) {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Profil';
+        return alert('Gagal upload foto: ' + uploadError.message);
+      }
+
+      const { data: urlData } = db.storage.from('avatars').getPublicUrl(filePath);
+      finalPhotoUrl = urlData.publicUrl;
+      currentPhotoUrl = finalPhotoUrl;
+      selectedFile = null;
+    }
+
+    const { error } = await db.from('profiles').upsert({
+      id: MY_ID, name, username: MY_USERNAME, age, bio, photo_url: finalPhotoUrl
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Simpan Profil';
+
     if (error) return alert('Gagal simpan: ' + error.message);
     alert('Profil tersimpan!');
     switchTab('discover');
