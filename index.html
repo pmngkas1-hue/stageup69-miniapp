@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StageUp69 — Dating Mini App</title>
+  <!-- Script Resmi Telegram Web App -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f1115);
+      --card-bg: var(--tg-theme-secondary-bg-color, #1a1d24);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #9ca3af);
+      --accent: #ff4757;
+      --like: #2ed573;
+      --nope: #ff4757;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Header */
+    header {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .brand { font-size: 1.2rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
+    .user-greet { font-size: 0.85rem; color: var(--hint); }
+
+    /* Area Kartu */
+    .card-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .card {
+      position: absolute;
+      width: calc(100% - 32px);
+      max-width: 380px;
+      height: 100%;
+      max-height: 520px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .card-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 20px;
+      background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+      color: #fff;
+    }
+    .card-name { font-size: 1.5rem; font-weight: 700; }
+    .card-name span { font-weight: 400; font-size: 1.2rem; margin-left: 6px; }
+    .card-bio { font-size: 0.9rem; color: #e5e7eb; margin-top: 6px; line-height: 1.4; }
+    .card-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .tag {
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+    }
+
+    /* Badge LIKE / NOPE */
+    .badge {
+      position: absolute;
+      top: 24px;
+      padding: 6px 14px;
+      border: 3px solid;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      opacity: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .badge.like { left: 20px; color: var(--like); border-color: var(--like); transform: rotate(-15deg); }
+    .badge.nope { right: 20px; color: var(--nope); border-color: var(--nope); transform: rotate(15deg); }
+
+    /* Tombol Aksi */
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      padding: 16px 0 26px;
+    }
+    .btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.9); }
+    .btn-nope { background: #262933; color: var(--nope); }
+    .btn-like { background: var(--accent); color: #fff; }
+
+    /* Empty State */
+    .empty { text-align: center; color: var(--hint); padding: 20px; }
+    .empty button {
+      margin-top: 14px;
+      padding: 10px 20px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modal Match */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal.active { display: flex; }
+    .modal-box {
+      background: var(--card-bg);
+      padding: 28px 24px;
+      border-radius: 20px;
+      text-align: center;
+      width: 100%;
+      max-width: 320px;
+    }
+    .modal-box h2 { color: var(--like); font-size: 1.8rem; margin-bottom: 8px; }
+    .modal-box p { color: var(--hint); font-size: 0.95rem; margin-bottom: 20px; }
+    .modal-box button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">🔥 StageUp69</div>
+    <div class="user-greet" id="userGreet">Halo!</div>
+  </header>
+
+  <div class="card-container" id="cardContainer"></div>
+
+  <div class="actions">
+    <button class="btn btn-nope" onclick="swipeCard('left')">✕</button>
+    <button class="btn btn-like" onclick="swipeCard('right')">❤</button>
+  </div>
+
+  <!-- Pop-up Match -->
+  <div class="modal" id="matchModal">
+    <div class="modal-box">
+      <h2>It's a Match! 🎉</h2>
+      <p id="matchText">Kamu dan dia saling menyukai.</p>
+      <button onclick="closeModal()">Lanjut Cari</button>
+    </div>
+  </div>
+
+  <script>
+    // Inisialisasi Telegram Web App
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand(); // Fullscreen di dalam Telegram
+      const user = tg.initDataUnsafe?.user;
+      if (user) {
+        document.getElementById('userGreet').textContent = `Halo, ${user.first_name}!`;
+      }
+    }
+
+    function haptic(type = 'light') {
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
+    }
+
+    // Data profil dummy (nanti bisa diganti database/Supabase)
+    const profiles = [
+      {
+        name: "Nadia", age: 22,
+        bio: "Suka kopi hitam, dengerin musik indie, dan jalan sore.",
+        tags: ["Kopi", "Musik", "Travel"],
+        img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        name: "Citra", age: 23,
+        bio: "Gamers santai, lagi cari temen mabar & ngobrol seru.",
+        tags: ["Gaming", "Film", "Cat Lover"],
+        img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=80"
+      },
+      {
+        name: "Dina", age: 21,
+        bio: "Desainer grafis yang hobi kuliner malam.",
+        tags: ["Desain", "Kuliner", "Photography"],
+        img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=700&q=80"
+      }
+    ];
+
+    let currentIndex = 0;
+    const container = document.getElementById('cardContainer');
+
+    function renderCards() {
+      container.innerHTML = '';
+      if (currentIndex >= profiles.length) {
+        container.innerHTML = `
+          <div class="empty">
+            <p>Semua profil sudah dilihat.</p>
+            <button onclick="resetDeck()">Ulangi Lagi</button>
+          </div>`;
+        return;
+      }
+
+      const p = profiles[currentIndex];
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.id = 'activeCard';
+      card.innerHTML = `
+        <div class="badge like" id="likeBadge">LIKE</div>
+        <div class="badge nope" id="nopeBadge">NOPE</div>
+        <img src="${p.img}" alt="${p.name}">
+        <div class="card-overlay">
+          <div class="card-name">${p.name}<span>${p.age}</span></div>
+          <div class="card-bio">${p.bio}</div>
+          <div class="card-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        </div>
+      `;
+      container.appendChild(card);
+      attachDrag(card);
+    }
+
+    function swipeCard(dir) {
+      const card = document.getElementById('activeCard');
+      if (!card) return;
+      haptic(dir === 'right' ? 'medium' : 'light');
+
+      const moveX = dir === 'right' ? 420 : -420;
+      const rot = dir === 'right' ? 25 : -25;
+      card.style.transform = `translateX(${moveX}px) rotate(${rot}deg)`;
+      card.style.opacity = '0';
+
+      const matchedProfile = profiles[currentIndex];
+      setTimeout(() => {
+        currentIndex++;
+        if (dir === 'right') {
+          document.getElementById('matchText').textContent = `Kamu dan ${matchedProfile.name} saling menyukai!`;
+          document.getElementById('matchModal').classList.add('active');
+        }
+        renderCards();
+      }, 260);
+    }
+
+    function attachDrag(card) {
+      let startX = 0, currentX = 0, dragging = false;
+      const likeBadge = document.getElementById('likeBadge');
+      const nopeBadge = document.getElementById('nopeBadge');
+
+      const start = (e) => {
+        dragging = true;
+        startX = e.touches ? e.touches[0].clientX : e.clientX;
+        card.style.transition = 'none';
+      };
+
+      const move = (e) => {
+        if (!dragging) return;
+        const x = e.touches ? e.touches[0].clientX : e.clientX;
+        currentX = x - startX;
+        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
+        likeBadge.style.opacity = currentX > 30 ? Math.min(currentX / 100, 1) : 0;
+        nopeBadge.style.opacity = currentX < -30 ? Math.min(Math.abs(currentX) / 100, 1) : 0;
+      };
+
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        card.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+        if (currentX > 90) swipeCard('right');
+        else if (currentX < -90) swipeCard('left');
+        else {
+          card.style.transform = 'translateX(0) rotate(0)';
+          likeBadge.style.opacity = 0;
+          nopeBadge.style.opacity = 0;
+        }
+      };
+
+      card.addEventListener('touchstart', start);
+      card.addEventListener('touchmove', move);
+      card.addEventListener('touchend', end);
+      card.addEventListener('mousedown', start);
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+    }
+
+    function closeModal() {
+      document.getElementById('matchModal').classList.remove('active');
+    }
+
+    function resetDeck() {
+      currentIndex = 0;
+      renderCards();
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
