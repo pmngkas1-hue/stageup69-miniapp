@@ -198,6 +198,94 @@
     }
     @keyframes fadeIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
     @keyframes pulseHeart { from { transform: scale(1); } to { transform: scale(1.16); } }
+
+    /* === TOMBOL NGINTIP (QUEST) === */
+    .peek-btn {
+      position: fixed;
+      right: 0;
+      bottom: 110px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px 12px 14px;
+      background: linear-gradient(135deg, #ff4da6, #9333ea);
+      color: #fff;
+      border: none;
+      border-radius: 999px 0 0 999px;
+      box-shadow: -4px 6px 20px rgba(255, 77, 166, 0.45);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      z-index: 900;
+      transform: translateX(0);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .peek-btn .icon { font-size: 20px; line-height: 1; flex-shrink: 0; }
+    .peek-btn.peeking {
+      transform: translateX(calc(100% - 46px));
+      animation: peekWiggle 2.8s ease-in-out infinite;
+    }
+    @keyframes peekWiggle {
+      0%, 70%, 100% { transform: translateX(calc(100% - 46px)); }
+      78% { transform: translateX(calc(100% - 58px)); }
+      86% { transform: translateX(calc(100% - 48px)); }
+      92% { transform: translateX(calc(100% - 54px)); }
+    }
+
+    /* === MODAL QUEST (SLIDE UP) === */
+    .quest-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 5, 15, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1001;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .quest-overlay.open { opacity: 1; pointer-events: auto; }
+    .quest-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #211536, #140d21);
+      border: 1px solid #442c6e;
+      border-bottom: none;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px 26px;
+      text-align: left;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 82vh;
+      overflow-y: auto;
+      color: #fff;
+    }
+    .quest-overlay.open .quest-sheet { transform: translateY(0); }
+    .quest-handle { width: 42px; height: 4px; background: #4b3575; border-radius: 999px; margin: 0 auto 14px; }
+    .quest-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .quest-title { font-size: 18px; font-weight: 800; color: #facc15; }
+    .quest-close { background: #2b1d45; border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .quest-list { display: flex; flex-direction: column; gap: 10px; }
+    .quest-item {
+      background: #140d21; border: 1px solid #301f4d; border-radius: 16px;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .q-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .q-icon {
+      width: 40px; height: 40px; border-radius: 12px; background: #26183f;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .q-name { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+    .q-reward { font-size: 12px; color: #facc15; font-weight: 600; }
+    .q-prog { font-size: 11px; color: #a794cc; margin-top: 2px; }
+    .q-btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .q-btn:active { transform: scale(0.95); }
+    .q-btn.go { background: linear-gradient(135deg, #ff4da6, #9333ea); color: #fff; }
+    .q-btn.claim { background: linear-gradient(135deg, #facc15, #f59e0b); color: #140d21; }
+    .q-btn.done { background: #1f2e28; color: #4ade80; cursor: default; }
   </style>
 </head>
 <body>
@@ -343,10 +431,28 @@
   </div>
 </div>
 
+<!-- Tombol Melayang "Ngintip" untuk Quest -->
+<button class="peek-btn" id="peekBtn" onclick="openQuests()">
+  <span class="icon">🎁</span>
+  <span class="label" id="peekLabel">Quest</span>
+</button>
+
+<!-- Modal Quest & Hadiah Gratis -->
+<div class="quest-overlay" id="questOverlay" onclick="if(event.target===this) closeQuests()">
+  <div class="quest-sheet">
+    <div class="quest-handle"></div>
+    <div class="quest-header">
+      <div class="quest-title" id="questModalTitle">🎯 Quest & Hadiah Gratis</div>
+      <button class="quest-close" onclick="closeQuests()">✕</button>
+    </div>
+    <div class="quest-list" id="questList"></div>
+  </div>
+</div>
+
 <script>
   const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
-  const BOT_USERNAME = "StageUp69_Bot"; // Sesuaikan dengan username asli bot kamu (tanpa tanda @)
+  const BOT_USERNAME = "StageUp69_Bot";
   const FREE_LIKE_LIMIT = 20;
   const RESET_HOURS = 8;
   const MAX_PHOTOS = 6;
@@ -416,7 +522,15 @@
       alertNameReq: "Nama wajib diisi!",
       alertProfileSaved: "Profil berhasil diperbarui!",
       alertSuperEmpty: "Kuota Super Like kamu habis! Upgrade ke paket Populer (8x) atau Sultan (15x).",
-      alertSuperSent: (name) => `⭐ Kamu mengirim Super Like ke ${name}!`
+      alertSuperSent: (name) => `⭐ Kamu mengirim Super Like ke ${name}!`,
+      questTitle: "🎯 Quest & Hadiah Gratis",
+      questBtnGo: "Kerjakan",
+      questInviteTitle: "Undang 2 Teman",
+      questInviteReward: "+3 Super Like Gratis",
+      questInviteProg: (cur, total) => `Progres: ${cur}/2 teman • Total: ${total}`,
+      questInviteText: "Tahun baru sebentar lagi, yuk cari pasangan di StageUp69! Langsung klik:",
+      questVipTitle: "Dukung / Upgrade VIP",
+      questVipReward: "Unlimited Like & Super Like"
     },
     en: {
       langBtn: "🇬🇧 EN",
@@ -482,7 +596,15 @@
       alertNameReq: "Name is required!",
       alertProfileSaved: "Profile updated successfully!",
       alertSuperEmpty: "You are out of Super Likes! Upgrade to Popular (8x) or Sultan (15x).",
-      alertSuperSent: (name) => `⭐ You sent a Super Like to ${name}!`
+      alertSuperSent: (name) => `⭐ You sent a Super Like to ${name}!`,
+      questTitle: "🎯 Quests & Free Rewards",
+      questBtnGo: "Go",
+      questInviteTitle: "Invite 2 Friends",
+      questInviteReward: "+3 Free Super Likes",
+      questInviteProg: (cur, total) => `Progress: ${cur}/2 friends • Total: ${total}`,
+      questInviteText: "New Year is coming soon, find your match on StageUp69! Tap here:",
+      questVipTitle: "Upgrade to VIP",
+      questVipReward: "Unlimited Likes & Super Likes"
     }
   };
 
@@ -529,12 +651,16 @@
     document.getElementById("pkgSultanTitle").innerHTML = t("pkgSultanTitle");
     document.getElementById("pkgSultanPerks").innerHTML = t("pkgSultanPerks");
     document.getElementById("btnCheckout").textContent = t("payNow", selectedPkg.price, selectedPkg.stars);
+    document.getElementById("questModalTitle").textContent = t("questTitle");
 
     if (hasProfile) {
       renderProfileView();
       refreshLikeQuota();
       renderCard();
       renderEditPhotoGrid();
+    }
+    if (document.getElementById("questOverlay").classList.contains("open")) {
+      renderQuests();
     }
     const activeView = document.querySelector(".view.active")?.id;
     if (activeView === "view-likes") loadLikes();
@@ -616,7 +742,6 @@
     document.getElementById('btnCheckout').textContent = t("payNow", selectedPkg.price, selectedPkg.stars);
   }
 
-  // Kirim paket + bahasa yang dipilih ke bot Telegram
   function proceedPayment() {
     const startParam = `buy_${selectedPkg.id}_${currentLang}`;
     const botUrl = `https://t.me/${BOT_USERNAME}?start=${startParam}`;
@@ -826,6 +951,7 @@
       loadDeck();
       updateGPS(false);
     }
+    startQuestPeekTimer();
   }
 
   function switchTab(tab) {
@@ -1213,6 +1339,85 @@
     input.value = '';
     await db.from('messages').insert({ match_id: activeMatchId, sender_id: MY_ID, content });
     loadMessages();
+  }
+
+  /* === FITUR TOMBOL NGINTIP + QUEST & REFERRAL === */
+  const peekBtn = document.getElementById("peekBtn");
+  const questOverlay = document.getElementById("questOverlay");
+  const questListEl = document.getElementById("questList");
+  let questHideTimer = null;
+
+  function startQuestPeekTimer() {
+    clearTimeout(questHideTimer);
+    questHideTimer = setTimeout(() => {
+      if (!questOverlay.classList.contains("open")) {
+        peekBtn.classList.add("peeking");
+      }
+    }, 3000);
+  }
+
+  function openQuests() {
+    clearTimeout(questHideTimer);
+    peekBtn.classList.remove("peeking");
+    renderQuests();
+    questOverlay.classList.add("open");
+  }
+
+  function closeQuests() {
+    questOverlay.classList.remove("open");
+    startQuestPeekTimer();
+  }
+
+  function shareReferralToTelegram() {
+    const link = `https://t.me/${BOT_USERNAME}?start=ref_${MY_ID}`;
+    const text = t("questInviteText");
+    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(shareUrl);
+    } else {
+      window.open(shareUrl, "_blank");
+    }
+  }
+
+  function renderQuests() {
+    const refCount = myProfile?.referral_count || 0;
+    const step = refCount % 2;
+
+    const quests = [
+      {
+        icon: "👥",
+        title: t("questInviteTitle"),
+        reward: t("questInviteReward"),
+        prog: t("questInviteProg", step, refCount),
+        btn: t("questBtnGo"),
+        cls: "go",
+        action: "shareReferralToTelegram()"
+      },
+      {
+        icon: "👑",
+        title: t("questVipTitle"),
+        reward: t("questVipReward"),
+        prog: isMePremium ? "VIP Active" : "Free",
+        btn: t("questBtnGo"),
+        cls: "go",
+        action: "closeQuests(); openVipModal();"
+      }
+    ];
+
+    questListEl.innerHTML = quests.map(q => `
+      <div class="quest-item">
+        <div class="q-left">
+          <div class="q-icon">${q.icon}</div>
+          <div>
+            <div class="q-name">${q.title}</div>
+            <div class="q-reward">${q.reward}</div>
+            <div class="q-prog">${q.prog}</div>
+          </div>
+        </div>
+        <button class="q-btn ${q.cls}" onclick="${q.action}">${q.btn}</button>
+      </div>
+    `).join("");
   }
 
   init();
