@@ -339,12 +339,10 @@
 <script>
   const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
+  const BOT_USERNAME = "StageUp69_bot"; //
   const FREE_LIKE_LIMIT = 20;
   const RESET_HOURS = 8;
   const MAX_PHOTOS = 6;
-
-  // Isi URL backend pembuat invoice Telegram Stars kamu di sini nanti (opsional)
-  const STARS_INVOICE_API = "";
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const tg = window.Telegram?.WebApp;
@@ -415,37 +413,16 @@
     document.getElementById('btnCheckout').textContent = `Lanjut Bayar — ${selectedPkg.price} / ⭐ ${selectedPkg.stars}`;
   }
 
-  async function proceedPayment() {
-    if (STARS_INVOICE_API && tg?.openInvoice) {
-      try {
-        const res = await fetch(STARS_INVOICE_API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_id: MY_ID,
-            pkg_id: selectedPkg.id,
-            pkg_name: selectedPkg.name,
-            stars: selectedPkg.stars
-          })
-        });
-        const data = await res.json();
-        if (data.invoice_link) {
-          tg.openInvoice(data.invoice_link, (status) => {
-            if (status === 'paid') {
-              closeVipModal();
-              alert(`🎉 Pembayaran ${selectedPkg.name} berhasil! VIP kamu segera aktif.`);
-              init();
-            }
-          });
-          return;
-        }
-      } catch (e) {
-        alert('Gagal membuat tagihan Telegram Stars: ' + e.message);
-        return;
-      }
-    }
+  function proceedPayment() {
+    const startParam = `buy_${selectedPkg.id}`; // hasil: buy_basic / buy_populer / buy_sultan
+    const botUrl = `https://t.me/${BOT_USERNAME}?start=${startParam}`;
 
-    alert(`Paket dipilih: ${selectedPkg.name}\nHarga: ${selectedPkg.price} / ⭐ ${selectedPkg.stars} Stars\nID Telegram: ${MY_ID}\n\nIntegrasi pembayaran otomatis (QRIS / Telegram Stars) siap disambungkan.`);
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(botUrl);
+      tg.close(); // menutup Mini App agar user langsung fokus ke chat bot StageUp69
+    } else {
+      window.open(botUrl, '_blank');
+    }
   }
 
   function getUserPhotos(u) {
