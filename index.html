@@ -213,7 +213,7 @@
   </div>
 </header>
 
-<!-- View: Profil (Mode Lihat & Mode Edit) -->
+<!-- View: Profil -->
 <div class="view" id="view-profile">
   <div class="profile-card" id="profileViewMode">
     <img id="pvPhoto" class="avatar-preview" src="https://placehold.co/300x300/1a1d24/fff?text=Foto" alt="Foto Profil">
@@ -260,12 +260,12 @@
   </div>
 </div>
 
-<!-- View: Siapa yang Like Kamu (Fitur Populer & Sultan) -->
+<!-- View: Likes -->
 <div class="view" id="view-likes">
   <div id="likesList">Memuat likes...</div>
 </div>
 
-<!-- View: Daftar Match -->
+<!-- View: Matches -->
 <div class="view" id="view-matches">
   <div id="matchesList">Memuat match...</div>
 </div>
@@ -298,7 +298,7 @@
   </div>
 </div>
 
-<!-- Modal Pilihan Paket VIP (3 Tier + Harga Telegram Stars) -->
+<!-- Modal Pilihan Paket VIP -->
 <div class="modal-overlay" id="vipModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -346,12 +346,11 @@
 <script>
   const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
-  const BOT_USERNAME = "StageUp69_Bot"; // Pastikan sesuai username asli bot kamu (tanpa tanda @)
+  const BOT_USERNAME = "StageUp69_Bot"; // Sesuaikan dengan username asli bot kamu (tanpa tanda @)
   const FREE_LIKE_LIMIT = 20;
   const RESET_HOURS = 8;
   const MAX_PHOTOS = 6;
 
-  // Kamus Bahasa Indonesia (ID) & Inggris (EN)
   const I18N = {
     id: {
       langBtn: "🇮🇩 ID",
@@ -617,8 +616,9 @@
     document.getElementById('btnCheckout').textContent = t("payNow", selectedPkg.price, selectedPkg.stars);
   }
 
+  // Kirim paket + bahasa yang dipilih ke bot Telegram
   function proceedPayment() {
-    const startParam = `buy_${selectedPkg.id}`;
+    const startParam = `buy_${selectedPkg.id}_${currentLang}`;
     const botUrl = `https://t.me/${BOT_USERNAME}?start=${startParam}`;
 
     if (tg?.openTelegramLink) {
