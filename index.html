@@ -77,8 +77,9 @@
       box-shadow: 0 12px 28px rgba(0,0,0,0.45);
     }
     .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .card-info { position: relative; z-index: 2; padding: 18px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); color: #fff; }
+    .card-info { position: relative; z-index: 2; padding: 18px; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); color: #fff; }
     .card-info h3 { font-size: 1.4rem; }
+    .card-dist { font-size: 0.82rem; color: #facc15; margin-top: 2px; font-weight: 600; }
     .card-info p { font-size: 0.9rem; color: #e5e7eb; margin-top: 4px; }
     .actions { display: flex; justify-content: center; gap: 28px; padding-top: 14px; }
     .circle-btn { width: 58px; height: 58px; border-radius: 50%; border: none; font-size: 1.4rem; cursor: pointer; }
@@ -115,10 +116,12 @@
     <img id="pvPhoto" class="avatar-preview" src="https://placehold.co/300x300/1a1d24/fff?text=Foto" alt="Foto Profil">
     <div id="pvBadge"></div>
     <h2 id="pvName">Nama Kamu</h2>
-    <div class="profile-meta" id="pvMeta">Male • 20 th</div>
+    <div class="profile-meta" id="pvMeta">Laki-laki • 20 th</div>
+    <div class="profile-meta" id="pvLoc">📍 Belum ada lokasi</div>
     <div class="profile-bio" id="pvBio">Belum ada bio.</div>
     <div class="profile-meta" id="pvId" style="font-size:0.75rem;">ID: -</div>
     <button class="btn-primary" style="margin-top:8px;" onclick="toggleEditProfile(true)">✏️ Edit Profil</button>
+    <button class="btn-secondary" onclick="updateGPS(true)">📍 Perbarui Lokasi GPS</button>
     <button class="btn-secondary" id="pvUpgradeBtn" onclick="upgradePremium()">👑 Upgrade ke VIP</button>
   </div>
 
@@ -138,6 +141,7 @@
       <option value="female">Perempuan (Female)</option>
     </select>
     <input type="number" id="pAge" placeholder="Umur (contoh: 22)">
+    <input type="text" id="pCity" placeholder="Kota (contoh: Palembang)">
     <textarea id="pBio" rows="3" placeholder="Bio singkat kamu..."></textarea>
     <button class="btn-primary" id="btnSave" onclick="saveProfile()">Simpan Perubahan</button>
     <button class="btn-secondary" id="btnCancelEdit" onclick="toggleEditProfile(false)">Batal</button>
@@ -199,6 +203,44 @@
   let hasProfile = false;
   let todayLikesUsed = 0;
   let myProfile = null;
+  let myLat = null;
+  let myLng = null;
+
+  // Hitung jarak dalam kilometer (rumus Haversine)
+  function calcDistanceKm(lat1, lon1, lat2, lon2) {
+    if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function updateGPS(showAlert = false) {
+    if (!navigator.geolocation) {
+      if (showAlert) alert('HP/browser kamu tidak mendukung GPS.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        myLat = pos.coords.latitude;
+        myLng = pos.coords.longitude;
+        if (hasProfile) {
+          await db.from('profiles').update({ lat: myLat, lng: myLng }).eq('id', MY_ID);
+          if (myProfile) { myProfile.lat = myLat; myProfile.lng = myLng; }
+          renderProfileView();
+          loadDeck();
+        }
+        if (showAlert) alert('Lokasi GPS berhasil diperbarui!');
+      },
+      () => {
+        if (showAlert) alert('Izin lokasi ditolak. Pastikan GPS dan izin lokasi Telegram aktif.');
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
 
   function previewPhoto(event) {
     const file = event.target.files[0];
@@ -217,6 +259,10 @@
     document.getElementById('pvName').textContent = myProfile.name || '-';
     const genderLabel = (myProfile.gender === 'female') ? 'Perempuan' : 'Laki-laki';
     document.getElementById('pvMeta').textContent = `${genderLabel} • ${myProfile.age || '-'} th`;
+    const locParts = [];
+    if (myProfile.city) locParts.push(myProfile.city);
+    if (myProfile.lat != null && myProfile.lng != null) locParts.push('GPS Aktif');
+    document.getElementById('pvLoc').textContent = locParts.length ? `📍 ${locParts.join(' • ')}` : '📍 Belum ada lokasi';
     document.getElementById('pvBio').textContent = myProfile.bio || 'Belum ada bio.';
     document.getElementById('pvId').textContent = `ID Telegram: ${MY_ID}`;
     document.getElementById('pvBadge').innerHTML = myProfile.is_premium
@@ -226,7 +272,7 @@
   }
 
   function toggleEditProfile(editing) {
-    if (!editing && !hasProfile) return; // User baru wajib isi profil dulu
+    if (!editing && !hasProfile) return;
     document.getElementById('profileViewMode').style.display = editing ? 'none' : 'flex';
     document.getElementById('profileEditMode').style.display = editing ? 'flex' : 'none';
     document.getElementById('btnCancelEdit').style.display = hasProfile ? 'block' : 'none';
@@ -234,6 +280,7 @@
       document.getElementById('pName').value = myProfile.name || '';
       document.getElementById('pGender').value = myProfile.gender || 'male';
       document.getElementById('pAge').value = myProfile.age || '';
+      document.getElementById('pCity').value = myProfile.city || '';
       document.getElementById('pBio').value = myProfile.bio || '';
       document.getElementById('photoPreview').src = myProfile.photo_url || currentPhotoUrl;
       selectedFile = null;
@@ -270,16 +317,20 @@
       document.getElementById('pName').value = tgUser?.first_name || '';
       toggleEditProfile(true);
       switchTab('profile');
+      updateGPS(false);
     } else {
       hasProfile = true;
       myProfile = me;
       myGender = me.gender || 'male';
       isMePremium = !!me.is_premium;
+      myLat = me.lat ?? null;
+      myLng = me.lng ?? null;
       if (me.photo_url) currentPhotoUrl = me.photo_url;
       renderProfileView();
       toggleEditProfile(false);
       await refreshLikeQuota();
       loadDeck();
+      updateGPS(false);
     }
   }
 
@@ -302,6 +353,7 @@
     const name = document.getElementById('pName').value.trim();
     const gender = document.getElementById('pGender').value;
     const age = parseInt(document.getElementById('pAge').value) || 20;
+    const city = document.getElementById('pCity').value.trim();
     const bio = document.getElementById('pBio').value.trim();
     if (!name) return alert('Nama wajib diisi!');
 
@@ -331,7 +383,8 @@
     }
 
     const updated = {
-      id: MY_ID, name, username: MY_USERNAME, gender, age, bio, photo_url: finalPhotoUrl
+      id: MY_ID, name, username: MY_USERNAME, gender, age, city, bio,
+      photo_url: finalPhotoUrl, lat: myLat, lng: myLng
     };
 
     const { error } = await db.from('profiles').upsert(updated);
@@ -352,16 +405,25 @@
   async function loadDeck() {
     const { data: swiped } = await db.from('swipes').select('to_user_id').eq('from_user_id', MY_ID);
     const excludeIds = [MY_ID, ...(swiped || []).map(s => s.to_user_id)];
-
     const targetGender = myGender === 'male' ? 'female' : 'male';
 
     const { data: users } = await db.from('profiles')
       .select('*')
       .eq('gender', targetGender)
       .not('id', 'in', `(${excludeIds.join(',')})`)
-      .limit(20);
+      .limit(50);
 
-    deck = users || [];
+    // Hitung jarak & urutkan dari yang paling dekat
+    deck = (users || []).map(u => ({
+      ...u,
+      distanceKm: calcDistanceKm(myLat, myLng, u.lat, u.lng)
+    })).sort((a, b) => {
+      if (a.distanceKm != null && b.distanceKm != null) return a.distanceKm - b.distanceKm;
+      if (a.distanceKm != null) return -1;
+      if (b.distanceKm != null) return 1;
+      return 0;
+    });
+
     renderCard();
   }
 
@@ -373,11 +435,20 @@
     }
     const u = deck[0];
     const badge = u.is_premium ? ' <span title="VIP Member">👑</span>' : '';
+    let distText = '';
+    if (u.distanceKm != null) {
+      const kmLabel = u.distanceKm < 1 ? '< 1 km dari kamu' : `${Math.round(u.distanceKm)} km dari kamu`;
+      distText = `<div class="card-dist">📍 ${kmLabel}${u.city ? ' • ' + u.city : ''}</div>`;
+    } else if (u.city) {
+      distText = `<div class="card-dist">📍 ${u.city}</div>`;
+    }
+
     wrap.innerHTML = `
       <div class="card">
         <img src="${u.photo_url}" alt="${u.name}">
         <div class="card-info">
           <h3>${u.name}${badge}, ${u.age || ''}</h3>
+          ${distText}
           <p>${u.bio || 'Belum ada bio.'}</p>
         </div>
       </div>`;
