@@ -20,11 +20,17 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
     
-    /* Navigasi Tab */
-    header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .brand { font-size: 1.05rem; font-weight: 800; color: var(--accent); }
-    .tabs { display: flex; gap: 6px; }
-    .tab-btn { background: rgba(255,255,255,0.08); color: var(--text); border: none; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; }
+    /* Navigasi Tab + Tombol Bahasa di Tengah */
+    header { padding: 12px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .brand { font-size: 0.96rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
+    .lang-btn {
+      background: rgba(255,255,255,0.09); color: var(--gold); border: 1px solid rgba(250,204,21,0.35);
+      padding: 4px 8px; border-radius: 99px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+      white-space: nowrap; flex-shrink: 0; letter-spacing: 0.3px;
+    }
+    .lang-btn:active { transform: scale(0.95); }
+    .tabs { display: flex; gap: 4px; }
+    .tab-btn { background: rgba(255,255,255,0.08); color: var(--text); border: none; padding: 6px 8px; border-radius: 8px; font-size: 0.72rem; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { background: var(--accent); font-weight: 700; }
 
     /* Views */
@@ -198,11 +204,12 @@
 
 <header>
   <div class="brand">🔥 StageUp69</div>
+  <button class="lang-btn" id="langToggle" onclick="toggleLang()">🇮🇩 ID</button>
   <div class="tabs">
-    <button class="tab-btn active" data-tab="discover" onclick="switchTab('discover')">Cari</button>
-    <button class="tab-btn" data-tab="likes" onclick="switchTab('likes')">Likes</button>
-    <button class="tab-btn" data-tab="matches" onclick="switchTab('matches')">Match</button>
-    <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">Profil</button>
+    <button class="tab-btn active" data-tab="discover" id="tabDiscover" onclick="switchTab('discover')">Cari</button>
+    <button class="tab-btn" data-tab="likes" id="tabLikes" onclick="switchTab('likes')">Likes</button>
+    <button class="tab-btn" data-tab="matches" id="tabMatches" onclick="switchTab('matches')">Match</button>
+    <button class="tab-btn" data-tab="profile" id="tabProfile" onclick="switchTab('profile')">Profil</button>
   </div>
 </header>
 
@@ -218,21 +225,21 @@
     <div class="pv-gallery" id="pvGallery"></div>
     <div class="profile-meta" id="pvSuperLike" style="color:var(--blue);font-weight:600;"></div>
     <div class="profile-meta" id="pvId" style="font-size:0.75rem;">ID: -</div>
-    <button class="btn-primary" style="margin-top:8px;" onclick="toggleEditProfile(true)">✏️ Edit Profil & Foto</button>
-    <button class="btn-secondary" onclick="updateGPS(true)">📍 Perbarui Lokasi GPS</button>
+    <button class="btn-primary" id="btnEditProfile" style="margin-top:8px;" onclick="toggleEditProfile(true)">✏️ Edit Profil & Foto</button>
+    <button class="btn-secondary" id="btnUpdateGps" onclick="updateGPS(true)">📍 Perbarui Lokasi GPS</button>
     <button class="btn-secondary" id="pvUpgradeBtn" onclick="openVipModal()">👑 Upgrade ke VIP</button>
   </div>
 
   <div class="form-box" id="profileEditMode" style="display:none;">
-    <h2 style="text-align:center;">Edit Profil</h2>
-    <div style="font-size:0.8rem;color:var(--hint);text-align:center;">Foto Profil (maks. 6 foto, foto pertama jadi foto utama)</div>
+    <h2 id="editTitle" style="text-align:center;">Edit Profil</h2>
+    <div id="editPhotoHint" style="font-size:0.8rem;color:var(--hint);text-align:center;">Foto Profil (maks. 6 foto, foto pertama jadi foto utama)</div>
     <div class="photo-grid" id="editPhotoGrid"></div>
     <input type="file" id="pPhotoFile" accept="image/*" multiple style="display:none;" onchange="handleAddPhotos(event)">
 
     <input type="text" id="pName" placeholder="Nama Panggilan">
     <select id="pGender">
-      <option value="male">Laki-laki (Male)</option>
-      <option value="female">Perempuan (Female)</option>
+      <option value="male" id="optMale">Laki-laki (Male)</option>
+      <option value="female" id="optFemale">Perempuan (Female)</option>
     </select>
     <input type="number" id="pAge" placeholder="Umur (contoh: 22)">
     <input type="text" id="pCity" placeholder="Kota (contoh: Palembang)">
@@ -266,28 +273,28 @@
 <!-- View: Chat Room -->
 <div class="view" id="view-chat">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-    <button class="tab-btn" onclick="switchTab('matches')">← Kembali</button>
+    <button class="tab-btn" id="btnChatBack" onclick="switchTab('matches')">← Kembali</button>
     <strong id="chatWith">Chat</strong>
   </div>
   <div class="chat-box" id="chatBox"></div>
   <div class="chat-input">
     <input type="text" id="msgInput" placeholder="Tulis pesan...">
-    <button class="btn-primary" style="width:auto;padding:0 18px;" onclick="sendMessage()">Kirim</button>
+    <button class="btn-primary" id="btnSendMsg" style="width:auto;padding:0 18px;" onclick="sendMessage()">Kirim</button>
   </div>
 </div>
 
 <!-- Modal Pop-up IT'S A MATCH! -->
 <div class="match-overlay" id="matchModal">
   <div class="match-card">
-    <div class="match-title">It's a Match!</div>
+    <div class="match-title" id="matchTitle">It's a Match!</div>
     <div class="match-sub" id="matchSub">Kamu dan pasanganmu saling menyukai!</div>
     <div class="match-avatars">
       <img id="matchMyPhoto" class="me-av" src="" alt="Foto Kamu">
       <div class="match-heart">❤</div>
       <img id="matchThemPhoto" class="them-av" src="" alt="Foto Pasangan">
     </div>
-    <button class="btn-primary" onclick="goToMatchedChat()">💬 Kirim Pesan Sekarang</button>
-    <button class="btn-secondary" onclick="closeMatchModal()">Lanjut Swipe</button>
+    <button class="btn-primary" id="btnSendMsgNow" onclick="goToMatchedChat()">💬 Kirim Pesan Sekarang</button>
+    <button class="btn-secondary" id="btnKeepSwiping" onclick="closeMatchModal()">Lanjut Swipe</button>
   </div>
 </div>
 
@@ -295,41 +302,41 @@
 <div class="modal-overlay" id="vipModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h3>👑 Pilih Paket StageUp69 VIP</h3>
+      <h3 id="vipModalTitle">👑 Pilih Paket StageUp69 VIP</h3>
       <button class="modal-close" onclick="closeVipModal()">✕</button>
     </div>
     <div class="pkg-list">
       <div class="pkg-card" data-pkg="basic" data-name="7 Hari (Basic)" data-price="Rp 10.000" data-stars="45" onclick="selectPkg(this)">
         <div class="pkg-top">
-          <div class="pkg-title">7 Hari (Basic)</div>
+          <div class="pkg-title" id="pkgBasicTitle">7 Hari (Basic)</div>
           <div class="pkg-price-wrap">
             <div class="pkg-price">Rp 10.000</div>
             <div class="pkg-stars">⭐ 45 Stars</div>
           </div>
         </div>
-        <div class="pkg-perks">✓ Unlimited Like<br>✓ Badge VIP 👑</div>
+        <div class="pkg-perks" id="pkgBasicPerks">✓ Unlimited Like<br>✓ Badge VIP 👑</div>
       </div>
 
       <div class="pkg-card selected" data-pkg="populer" data-name="30 Hari (Populer)" data-price="Rp 25.000" data-stars="110" onclick="selectPkg(this)">
         <div class="pkg-top">
-          <div class="pkg-title">30 Hari (Populer) <span class="pkg-badge">POPULER</span></div>
+          <div class="pkg-title" id="pkgPopulerTitle">30 Hari (Populer) <span class="pkg-badge">POPULER</span></div>
           <div class="pkg-price-wrap">
             <div class="pkg-price">Rp 25.000</div>
             <div class="pkg-stars">⭐ 110 Stars</div>
           </div>
         </div>
-        <div class="pkg-perks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 8x ⭐<br>✓ Lihat Siapa yang Like Kamu</div>
+        <div class="pkg-perks" id="pkgPopulerPerks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 8x ⭐<br>✓ Lihat Siapa yang Like Kamu</div>
       </div>
 
       <div class="pkg-card" data-pkg="sultan" data-name="30 Hari (Sultan)" data-price="Rp 60.000" data-stars="250" onclick="selectPkg(this)">
         <div class="pkg-top">
-          <div class="pkg-title">30 Hari (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span></div>
+          <div class="pkg-title" id="pkgSultanTitle">30 Hari (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span></div>
           <div class="pkg-price-wrap">
             <div class="pkg-price">Rp 60.000</div>
             <div class="pkg-stars">⭐ 250 Stars</div>
           </div>
         </div>
-        <div class="pkg-perks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 15x ⭐<br>✓ Lihat Siapa yang Like Kamu<br>✓ <b>Profile Boost</b> (tetap muncul acak walau sudah di-unlike)</div>
+        <div class="pkg-perks" id="pkgSultanPerks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 15x ⭐<br>✓ Lihat Siapa yang Like Kamu<br>✓ <b>Profile Boost</b> (tetap muncul acak walau sudah di-unlike)</div>
       </div>
     </div>
     <button class="btn-primary" id="btnCheckout" onclick="proceedPayment()">Lanjut Bayar — Rp 25.000 / ⭐ 110</button>
@@ -339,10 +346,208 @@
 <script>
   const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
-  const BOT_USERNAME = "StageUp69_bot"; //
+  const BOT_USERNAME = "USERNAME_BOT_STAGEUP69"; // Ganti dengan username bot StageUp69 kamu (tanpa tanda @)
   const FREE_LIKE_LIMIT = 20;
   const RESET_HOURS = 8;
   const MAX_PHOTOS = 6;
+
+  // Kamus Bahasa Indonesia (ID) & Inggris (EN)
+  const I18N = {
+    id: {
+      langBtn: "🇮🇩 ID",
+      tabDiscover: "Cari",
+      tabLikes: "Likes",
+      tabMatches: "Match",
+      tabProfile: "Profil",
+      editProfile: "✏️ Edit Profil & Foto",
+      updateGps: "📍 Perbarui Lokasi GPS",
+      upgradeVip: "👑 Upgrade ke VIP",
+      upgradeVipMore: "👑 Upgrade Paket VIP",
+      editTitle: "Edit Profil",
+      editPhotoHint: "Foto Profil (maks. 6 foto, foto pertama jadi foto utama)",
+      mainBadge: "UTAMA",
+      phName: "Nama Panggilan",
+      optMale: "Laki-laki (Male)",
+      optFemale: "Perempuan (Female)",
+      phAge: "Umur (contoh: 22)",
+      phCity: "Kota (contoh: Palembang)",
+      phBio: "Bio singkat kamu...",
+      saveChanges: "Simpan Perubahan",
+      savingPhotos: "Menyimpan foto...",
+      cancel: "Batal",
+      likeLeft: (n, max, h) => `Sisa Like: ${n} / ${max} (reset tiap ${h} jam)`,
+      likeEmpty: (max, t) => `Kuota Like habis (0/${max}) • Reset dalam ${t}`,
+      vipUnlimited: (s) => `👑 VIP — Unlimited Like${s}`,
+      noProfile: "Belum ada profil baru lagi.<br>Ajak teman buka bot ini!",
+      matchTitle: "It's a Match!",
+      matchSub: (name) => `Kamu dan ${name} saling menyukai!`,
+      sendMsgNow: "💬 Kirim Pesan Sekarang",
+      keepSwiping: "Lanjut Swipe",
+      chatPlaceholder: "Tulis pesan...",
+      send: "Kirim",
+      back: "← Kembali",
+      chooseVip: "👑 Pilih Paket StageUp69 VIP",
+      pkgBasicTitle: "7 Hari (Basic)",
+      pkgBasicPerks: "✓ Unlimited Like<br>✓ Badge VIP 👑",
+      pkgPopulerTitle: '30 Hari (Populer) <span class="pkg-badge">POPULER</span>',
+      pkgPopulerPerks: "✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 8x ⭐<br>✓ Lihat Siapa yang Like Kamu",
+      pkgSultanTitle: '30 Hari (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span>',
+      pkgSultanPerks: "✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 15x ⭐<br>✓ Lihat Siapa yang Like Kamu<br>✓ <b>Profile Boost</b> (tetap muncul acak walau sudah di-unlike)",
+      payNow: (p, s) => `Lanjut Bayar — ${p} / ⭐ ${s}`,
+      male: "Laki-laki",
+      female: "Perempuan",
+      ageUnit: "th",
+      noBio: "Belum ada bio.",
+      noLoc: "Belum ada lokasi",
+      gpsActive: "GPS Aktif",
+      superLikeLeft: (n) => `⭐ Sisa Super Like: ${n}x`,
+      kmAway: (km) => (km < 1 ? "< 1 km dari kamu" : `${Math.round(km)} km dari kamu`),
+      whoLikesTitle: "Lihat Siapa yang Like Kamu",
+      whoLikesDesc: "Fitur ini tersedia di paket <b>30 Hari (Populer)</b> dan <b>30 Hari (Sultan)</b>.",
+      seeVipPlans: "Lihat Pilihan Paket VIP",
+      noLikesYet: "Belum ada yang nge-like kamu.",
+      sentSuperLike: "Mengirim Super Like!",
+      likedYou: "Menyukai kamu",
+      tapToMatch: "Ketuk untuk Match!",
+      noMatchesYet: "Belum ada match.",
+      tapToChat: "Ketuk untuk chat",
+      alertNoGps: "HP/browser kamu tidak mendukung GPS.",
+      alertGpsOk: "Lokasi GPS berhasil diperbarui!",
+      alertGpsFail: "Izin lokasi ditolak. Pastikan GPS dan izin lokasi Telegram aktif.",
+      alertNameReq: "Nama wajib diisi!",
+      alertProfileSaved: "Profil berhasil diperbarui!",
+      alertSuperEmpty: "Kuota Super Like kamu habis! Upgrade ke paket Populer (8x) atau Sultan (15x).",
+      alertSuperSent: (name) => `⭐ Kamu mengirim Super Like ke ${name}!`
+    },
+    en: {
+      langBtn: "🇬🇧 EN",
+      tabDiscover: "Discover",
+      tabLikes: "Likes",
+      tabMatches: "Match",
+      tabProfile: "Profile",
+      editProfile: "✏️ Edit Profile & Photos",
+      updateGps: "📍 Update GPS Location",
+      upgradeVip: "👑 Upgrade to VIP",
+      upgradeVipMore: "👑 Upgrade VIP Plan",
+      editTitle: "Edit Profile",
+      editPhotoHint: "Profile Photos (max 6 photos, first photo is main)",
+      mainBadge: "MAIN",
+      phName: "Nickname",
+      optMale: "Male",
+      optFemale: "Female",
+      phAge: "Age (e.g. 22)",
+      phCity: "City (e.g. Palembang)",
+      phBio: "Short bio about you...",
+      saveChanges: "Save Changes",
+      savingPhotos: "Saving photos...",
+      cancel: "Cancel",
+      likeLeft: (n, max, h) => `Likes left: ${n} / ${max} (resets every ${h}h)`,
+      likeEmpty: (max, t) => `Out of likes (0/${max}) • Resets in ${t}`,
+      vipUnlimited: (s) => `👑 VIP — Unlimited Likes${s}`,
+      noProfile: "No more new profiles.<br>Invite friends to open this bot!",
+      matchTitle: "It's a Match!",
+      matchSub: (name) => `You and ${name} liked each other!`,
+      sendMsgNow: "💬 Send Message Now",
+      keepSwiping: "Keep Swiping",
+      chatPlaceholder: "Write a message...",
+      send: "Send",
+      back: "← Back",
+      chooseVip: "👑 Choose StageUp69 VIP Plan",
+      pkgBasicTitle: "7 Days (Basic)",
+      pkgBasicPerks: "✓ Unlimited Likes<br>✓ VIP Badge 👑",
+      pkgPopulerTitle: '30 Days (Popular) <span class="pkg-badge">POPULAR</span>',
+      pkgPopulerPerks: "✓ Unlimited Likes + VIP Badge 👑<br>✓ 8x Super Likes ⭐<br>✓ See Who Likes You",
+      pkgSultanTitle: '30 Days (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span>',
+      pkgSultanPerks: "✓ Unlimited Likes + VIP Badge 👑<br>✓ 15x Super Likes ⭐<br>✓ See Who Likes You<br>✓ <b>Profile Boost</b> (still appears randomly even if passed)",
+      payNow: (p, s) => `Proceed to Pay — ${p} / ⭐ ${s}`,
+      male: "Male",
+      female: "Female",
+      ageUnit: "y/o",
+      noBio: "No bio yet.",
+      noLoc: "No location set",
+      gpsActive: "GPS Active",
+      superLikeLeft: (n) => `⭐ Super Likes left: ${n}x`,
+      kmAway: (km) => (km < 1 ? "< 1 km away" : `${Math.round(km)} km away`),
+      whoLikesTitle: "See Who Likes You",
+      whoLikesDesc: "This feature is available on <b>30 Days (Popular)</b> and <b>30 Days (Sultan)</b>.",
+      seeVipPlans: "View VIP Plans",
+      noLikesYet: "No one has liked you yet.",
+      sentSuperLike: "Sent a Super Like!",
+      likedYou: "Liked you",
+      tapToMatch: "Tap to Match!",
+      noMatchesYet: "No matches yet.",
+      tapToChat: "Tap to chat",
+      alertNoGps: "Your device/browser does not support GPS.",
+      alertGpsOk: "GPS location updated successfully!",
+      alertGpsFail: "Location permission denied. Make sure GPS and Telegram location access are enabled.",
+      alertNameReq: "Name is required!",
+      alertProfileSaved: "Profile updated successfully!",
+      alertSuperEmpty: "You are out of Super Likes! Upgrade to Popular (8x) or Sultan (15x).",
+      alertSuperSent: (name) => `⭐ You sent a Super Like to ${name}!`
+    }
+  };
+
+  let currentLang = localStorage.getItem("stageup69_lang") || "id";
+
+  function t(key, ...args) {
+    const val = I18N[currentLang]?.[key] ?? I18N.id[key];
+    return typeof val === "function" ? val(...args) : val;
+  }
+
+  function applyLanguage() {
+    document.getElementById("langToggle").textContent = t("langBtn");
+    document.getElementById("tabDiscover").textContent = t("tabDiscover");
+    document.getElementById("tabLikes").textContent = t("tabLikes");
+    document.getElementById("tabMatches").textContent = t("tabMatches");
+    document.getElementById("tabProfile").textContent = t("tabProfile");
+
+    document.getElementById("btnEditProfile").textContent = t("editProfile");
+    document.getElementById("btnUpdateGps").textContent = t("updateGps");
+    document.getElementById("editTitle").textContent = t("editTitle");
+    document.getElementById("editPhotoHint").textContent = t("editPhotoHint");
+    document.getElementById("pName").placeholder = t("phName");
+    document.getElementById("optMale").textContent = t("optMale");
+    document.getElementById("optFemale").textContent = t("optFemale");
+    document.getElementById("pAge").placeholder = t("phAge");
+    document.getElementById("pCity").placeholder = t("phCity");
+    document.getElementById("pBio").placeholder = t("phBio");
+    document.getElementById("btnSave").textContent = t("saveChanges");
+    document.getElementById("btnCancelEdit").textContent = t("cancel");
+
+    document.getElementById("btnChatBack").textContent = t("back");
+    document.getElementById("msgInput").placeholder = t("chatPlaceholder");
+    document.getElementById("btnSendMsg").textContent = t("send");
+
+    document.getElementById("matchTitle").textContent = t("matchTitle");
+    document.getElementById("btnSendMsgNow").textContent = t("sendMsgNow");
+    document.getElementById("btnKeepSwiping").textContent = t("keepSwiping");
+
+    document.getElementById("vipModalTitle").textContent = t("chooseVip");
+    document.getElementById("pkgBasicTitle").innerHTML = t("pkgBasicTitle");
+    document.getElementById("pkgBasicPerks").innerHTML = t("pkgBasicPerks");
+    document.getElementById("pkgPopulerTitle").innerHTML = t("pkgPopulerTitle");
+    document.getElementById("pkgPopulerPerks").innerHTML = t("pkgPopulerPerks");
+    document.getElementById("pkgSultanTitle").innerHTML = t("pkgSultanTitle");
+    document.getElementById("pkgSultanPerks").innerHTML = t("pkgSultanPerks");
+    document.getElementById("btnCheckout").textContent = t("payNow", selectedPkg.price, selectedPkg.stars);
+
+    // Refresh teks dinamis
+    if (hasProfile) {
+      renderProfileView();
+      refreshLikeQuota();
+      renderCard();
+      renderEditPhotoGrid();
+    }
+    const activeView = document.querySelector(".view.active")?.id;
+    if (activeView === "view-likes") loadLikes();
+    if (activeView === "view-matches") loadMatches();
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === "id" ? "en" : "id";
+    localStorage.setItem("stageup69_lang", currentLang);
+    applyLanguage();
+  }
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const tg = window.Telegram?.WebApp;
@@ -384,7 +589,7 @@
     const themPhotos = getUserPhotos(targetUser);
     document.getElementById('matchMyPhoto').src = myPhotos[0];
     document.getElementById('matchThemPhoto').src = themPhotos[0];
-    document.getElementById('matchSub').textContent = `Kamu dan ${targetUser.name} saling menyukai!`;
+    document.getElementById('matchSub').textContent = t("matchSub", targetUser.name);
     document.getElementById('matchModal').classList.add('show');
   }
 
@@ -410,16 +615,16 @@
       price: el.dataset.price,
       stars: parseInt(el.dataset.stars, 10)
     };
-    document.getElementById('btnCheckout').textContent = `Lanjut Bayar — ${selectedPkg.price} / ⭐ ${selectedPkg.stars}`;
+    document.getElementById('btnCheckout').textContent = t("payNow", selectedPkg.price, selectedPkg.stars);
   }
 
   function proceedPayment() {
-    const startParam = `buy_${selectedPkg.id}`; // hasil: buy_basic / buy_populer / buy_sultan
+    const startParam = `buy_${selectedPkg.id}`;
     const botUrl = `https://t.me/${BOT_USERNAME}?start=${startParam}`;
 
     if (tg?.openTelegramLink) {
       tg.openTelegramLink(botUrl);
-      tg.close(); // menutup Mini App agar user langsung fokus ke chat bot StageUp69
+      tg.close();
     } else {
       window.open(botUrl, '_blank');
     }
@@ -441,7 +646,7 @@
         html += `
           <div class="photo-slot">
             <img src="${src}" alt="Foto ${i + 1}">
-            ${i === 0 ? '<span class="main-badge">UTAMA</span>' : ''}
+            ${i === 0 ? `<span class="main-badge">${t("mainBadge")}</span>` : ''}
             <button type="button" class="del-btn" onclick="removeEditPhoto(${i})">✕</button>
           </div>`;
       } else {
@@ -489,7 +694,7 @@
 
   function updateGPS(showAlert = false) {
     if (!navigator.geolocation) {
-      if (showAlert) alert('HP/browser kamu tidak mendukung GPS.');
+      if (showAlert) alert(t("alertNoGps"));
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -502,10 +707,10 @@
           renderProfileView();
           loadDeck();
         }
-        if (showAlert) alert('Lokasi GPS berhasil diperbarui!');
+        if (showAlert) alert(t("alertGpsOk"));
       },
       () => {
-        if (showAlert) alert('Izin lokasi ditolak. Pastikan GPS dan izin lokasi Telegram aktif.');
+        if (showAlert) alert(t("alertGpsFail"));
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
@@ -519,19 +724,19 @@
       ? photos.map(p => `<img src="${p}" alt="Galeri">`).join('')
       : '';
     document.getElementById('pvName').textContent = myProfile.name || '-';
-    const genderLabel = (myProfile.gender === 'female') ? 'Perempuan' : 'Laki-laki';
-    document.getElementById('pvMeta').textContent = `${genderLabel} • ${myProfile.age || '-'} th`;
+    const genderLabel = (myProfile.gender === 'female') ? t("female") : t("male");
+    document.getElementById('pvMeta').textContent = `${genderLabel} • ${myProfile.age || '-'} ${t("ageUnit")}`;
     const locParts = [];
     if (myProfile.city) locParts.push(myProfile.city);
-    if (myProfile.lat != null && myProfile.lng != null) locParts.push('GPS Aktif');
-    document.getElementById('pvLoc').textContent = locParts.length ? `📍 ${locParts.join(' • ')}` : '📍 Belum ada lokasi';
-    document.getElementById('pvBio').textContent = myProfile.bio || 'Belum ada bio.';
+    if (myProfile.lat != null && myProfile.lng != null) locParts.push(t("gpsActive"));
+    document.getElementById('pvLoc').textContent = locParts.length ? `📍 ${locParts.join(' • ')}` : `📍 ${t("noLoc")}`;
+    document.getElementById('pvBio').textContent = myProfile.bio || t("noBio");
     document.getElementById('pvId').textContent = `ID Telegram: ${MY_ID}`;
-    document.getElementById('pvSuperLike').textContent = mySuperLikes > 0 ? `⭐ Sisa Super Like: ${mySuperLikes}x` : '';
+    document.getElementById('pvSuperLike').textContent = mySuperLikes > 0 ? t("superLikeLeft", mySuperLikes) : '';
     const tierLabel = { basic: 'VIP Basic', populer: 'VIP Populer', sultan: 'VIP Sultan' }[myVipTier] || 'Member VIP';
     document.getElementById('pvBadge').innerHTML = isMePremium ? `<span class="vip-pill">👑 ${tierLabel}</span>` : '';
     document.getElementById('pvUpgradeBtn').style.display = (myVipTier === 'sultan') ? 'none' : 'block';
-    document.getElementById('pvUpgradeBtn').textContent = isMePremium ? '👑 Upgrade Paket VIP' : '👑 Upgrade ke VIP';
+    document.getElementById('pvUpgradeBtn').textContent = isMePremium ? t("upgradeVipMore") : t("upgradeVip");
   }
 
   function toggleEditProfile(editing) {
@@ -560,7 +765,7 @@
     const totalMin = Math.max(1, Math.ceil(ms / 60000));
     const h = Math.floor(totalMin / 60);
     const m = totalMin % 60;
-    return `${h}j ${m}m`;
+    return currentLang === 'en' ? `${h}h ${m}m` : `${h}j ${m}m`;
   }
 
   async function refreshLikeQuota() {
@@ -568,7 +773,7 @@
     if (isMePremium) {
       const superTxt = mySuperLikes > 0 ? ` • ⭐ ${mySuperLikes}` : '';
       badge.className = 'limit-badge vip';
-      badge.textContent = `👑 VIP — Unlimited Like${superTxt}`;
+      badge.textContent = t("vipUnlimited", superTxt);
       return;
     }
 
@@ -589,15 +794,16 @@
       const oldestLikeMs = new Date(list[0].created_at).getTime();
       const waitMs = Math.max(0, (oldestLikeMs + windowMs) - Date.now());
       badge.className = 'limit-badge empty';
-      badge.textContent = `Kuota Like habis (0/${FREE_LIKE_LIMIT}) • Reset dalam ${formatRemainingTime(waitMs)}`;
+      badge.textContent = t("likeEmpty", FREE_LIKE_LIMIT, formatRemainingTime(waitMs));
     } else {
       const sisa = FREE_LIKE_LIMIT - likesUsedInWindow;
       badge.className = 'limit-badge';
-      badge.textContent = `Sisa Like: ${sisa} / ${FREE_LIKE_LIMIT} (reset tiap ${RESET_HOURS} jam)`;
+      badge.textContent = t("likeLeft", sisa, FREE_LIKE_LIMIT, RESET_HOURS);
     }
   }
 
   async function init() {
+    applyLanguage();
     const { data: me } = await db.from('profiles').select('*').eq('id', MY_ID).maybeSingle();
     if (!me) {
       hasProfile = false;
@@ -644,11 +850,11 @@
     const age = parseInt(document.getElementById('pAge').value) || 20;
     const city = document.getElementById('pCity').value.trim();
     const bio = document.getElementById('pBio').value.trim();
-    if (!name) return alert('Nama wajib diisi!');
+    if (!name) return alert(t("alertNameReq"));
 
     const btn = document.getElementById('btnSave');
     btn.disabled = true;
-    btn.textContent = 'Menyimpan foto...';
+    btn.textContent = t("savingPhotos");
 
     const finalPhotos = [];
     for (let i = 0; i < editPhotos.length; i++) {
@@ -664,8 +870,8 @@
 
         if (uploadError) {
           btn.disabled = false;
-          btn.textContent = 'Simpan Perubahan';
-          return alert('Gagal upload foto: ' + uploadError.message);
+          btn.textContent = t("saveChanges");
+          return alert('Upload error: ' + uploadError.message);
         }
         const { data: urlData } = db.storage.from('avatars').getPublicUrl(filePath);
         finalPhotos.push(urlData.publicUrl);
@@ -680,9 +886,9 @@
 
     const { error } = await db.from('profiles').upsert(updated);
     btn.disabled = false;
-    btn.textContent = 'Simpan Perubahan';
+    btn.textContent = t("saveChanges");
 
-    if (error) return alert('Gagal simpan: ' + error.message);
+    if (error) return alert('Error: ' + error.message);
 
     hasProfile = true;
     myGender = gender;
@@ -690,7 +896,7 @@
     myProfile = { ...(myProfile || {}), ...updated };
     renderProfileView();
     toggleEditProfile(false);
-    alert('Profil berhasil diperbarui!');
+    alert(t("alertProfileSaved"));
   }
 
   async function loadDeck() {
@@ -802,7 +1008,7 @@
     if (deck.length === 0 || isAnimating) return;
 
     if (action === 'superlike' && mySuperLikes <= 0) {
-      alert('Kuota Super Like kamu habis! Upgrade ke paket Populer (8x) atau Sultan (15x).');
+      alert(t("alertSuperEmpty"));
       openVipModal();
       return;
     }
@@ -844,7 +1050,7 @@
   function renderCard() {
     const wrap = document.getElementById('cardWrap');
     if (deck.length === 0) {
-      wrap.innerHTML = `<p style="color:var(--hint);text-align:center;">Belum ada profil baru lagi.<br>Ajak teman buka bot ini!</p>`;
+      wrap.innerHTML = `<p style="color:var(--hint);text-align:center;">${t("noProfile")}</p>`;
       return;
     }
     const u = deck[0];
@@ -858,7 +1064,7 @@
     const badge = u.is_premium ? ' <span title="VIP Member">👑</span>' : '';
     let distText = '';
     if (u.distanceKm != null) {
-      const kmLabel = u.distanceKm < 1 ? '< 1 km dari kamu' : `${Math.round(u.distanceKm)} km dari kamu`;
+      const kmLabel = t("kmAway", u.distanceKm);
       distText = `<div class="card-dist">📍 ${kmLabel}${u.city ? ' • ' + u.city : ''}</div>`;
     } else if (u.city) {
       distText = `<div class="card-dist">📍 ${u.city}</div>`;
@@ -873,7 +1079,7 @@
         <div class="card-info">
           <h3>${u.name}${badge}, ${u.age || ''}</h3>
           ${distText}
-          <p>${u.bio || 'Belum ada bio.'}</p>
+          <p>${u.bio || t("noBio")}</p>
         </div>
       </div>`;
     attachCardGestures(document.getElementById('activeCard'));
@@ -910,7 +1116,7 @@
         const matchId = await ensureMatchRecord(target.id);
         showMatchModal(target, matchId);
       } else if (action === 'superlike') {
-        alert(`⭐ Kamu mengirim Super Like ke ${target.name}!`);
+        alert(t("alertSuperSent", target.name));
       }
     }
   }
@@ -921,11 +1127,11 @@
       list.innerHTML = `
         <div style="text-align:center; padding: 32px 16px; background: var(--card-bg); border-radius: 16px;">
           <div style="font-size: 2.5rem; margin-bottom: 10px;">👑</div>
-          <h3 style="margin-bottom: 8px;">Lihat Siapa yang Like Kamu</h3>
+          <h3 style="margin-bottom: 8px;">${t("whoLikesTitle")}</h3>
           <p style="color: var(--hint); font-size: 0.9rem; margin-bottom: 18px;">
-            Fitur ini tersedia di paket <b>30 Hari (Populer)</b> dan <b>30 Hari (Sultan)</b>.
+            ${t("whoLikesDesc")}
           </p>
-          <button class="btn-primary" onclick="openVipModal()">Lihat Pilihan Paket VIP</button>
+          <button class="btn-primary" onclick="openVipModal()">${t("seeVipPlans")}</button>
         </div>`;
       return;
     }
@@ -936,7 +1142,7 @@
       .in('action', ['like', 'superlike']);
 
     if (!incoming || incoming.length === 0) {
-      list.innerHTML = `<p style="color:var(--hint);text-align:center;padding:24px;">Belum ada yang nge-like kamu.</p>`;
+      list.innerHTML = `<p style="color:var(--hint);text-align:center;padding:24px;">${t("noLikesYet")}</p>`;
       return;
     }
 
@@ -950,7 +1156,7 @@
         <img src="${getUserPhotos(u)[0]}">
         <div style="flex:1;">
           <strong>${u.name} ${u.is_premium ? '👑' : ''} ${isSuper ? '⭐' : ''}</strong>
-          <div style="font-size:0.8rem;color:var(--hint);">${isSuper ? 'Mengirim Super Like!' : 'Menyukai kamu'} • Ketuk untuk Match!</div>
+          <div style="font-size:0.8rem;color:var(--hint);">${isSuper ? t("sentSuperLike") : t("likedYou")} • ${t("tapToMatch")}</div>
         </div>
         <span style="color:var(--accent);font-size:1.2rem;">❤</span>
       </div>`;
@@ -969,7 +1175,7 @@
     const list = document.getElementById('matchesList');
     const { data: matches } = await db.from('matches').select('*').or(`user_1.eq.${MY_ID},user_2.eq.${MY_ID}`);
     if (!matches || matches.length === 0) {
-      list.innerHTML = `<p style="color:var(--hint);text-align:center;">Belum ada match.</p>`;
+      list.innerHTML = `<p style="color:var(--hint);text-align:center;">${t("noMatchesYet")}</p>`;
       return;
     }
     let html = '';
@@ -979,7 +1185,7 @@
       if (other) {
         html += `<div class="match-item" onclick="openChat('${m.id}', '${other.name}')">
           <img src="${getUserPhotos(other)[0]}">
-          <div><strong>${other.name} ${other.is_premium ? '👑' : ''}</strong><div style="font-size:0.8rem;color:var(--hint);">Ketuk untuk chat</div></div>
+          <div><strong>${other.name} ${other.is_premium ? '👑' : ''}</strong><div style="font-size:0.8rem;color:var(--hint);">${t("tapToChat")}</div></div>
         </div>`;
       }
     }
