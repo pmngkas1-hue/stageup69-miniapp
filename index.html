@@ -346,7 +346,7 @@
 <script>
   const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
-  const BOT_USERNAME = "StageUp69Bot"; // Ganti dengan username bot StageUp69 kamu (tanpa tanda @)
+  const BOT_USERNAME = "StageUp69Bot"; // Pastikan sesuai username asli bot kamu (tanpa tanda @)
   const FREE_LIKE_LIMIT = 20;
   const RESET_HOURS = 8;
   const MAX_PHOTOS = 6;
@@ -531,7 +531,6 @@
     document.getElementById("pkgSultanPerks").innerHTML = t("pkgSultanPerks");
     document.getElementById("btnCheckout").textContent = t("payNow", selectedPkg.price, selectedPkg.stars);
 
-    // Refresh teks dinamis
     if (hasProfile) {
       renderProfileView();
       refreshLikeQuota();
