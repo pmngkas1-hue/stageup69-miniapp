@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>StageUp69 — Dating Mini App</title>
-  <!-- Script Resmi Telegram Web App -->
+  <title>StageUp69 — Real Dating App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: var(--tg-theme-bg-color, #0f1115);
@@ -14,341 +14,256 @@
       --hint: var(--tg-theme-hint-color, #9ca3af);
       --accent: #ff4757;
       --like: #2ed573;
-      --nope: #ff4757;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Navigasi Tab */
+    header { padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .brand { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn { background: rgba(255,255,255,0.08); color: var(--text); border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); font-weight: 700; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      user-select: none;
+    /* Views */
+    .view { flex: 1; display: none; flex-direction: column; overflow-y: auto; padding: 16px; }
+    .view.active { display: flex; }
+
+    /* Form Profil */
+    .form-box { display: flex; flex-direction: column; gap: 12px; max-width: 400px; margin: auto; width: 100%; }
+    .form-box input, .form-box textarea {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+      background: var(--card-bg); color: var(--text); font-size: 0.95rem;
+    }
+    .btn-primary {
+      width: 100%; padding: 12px; border-radius: 10px; border: none;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer;
     }
 
-    /* Header */
-    header {
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .brand { font-size: 1.2rem; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; }
-    .user-greet { font-size: 0.85rem; color: var(--hint); }
-
-    /* Area Kartu */
-    .card-container {
-      flex: 1;
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-    }
-
+    /* Kartu Swipe */
+    .card-wrap { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; }
     .card {
-      position: absolute;
-      width: calc(100% - 32px);
-      max-width: 380px;
-      height: 100%;
-      max-height: 520px;
-      background: var(--card-bg);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-      transition: transform 0.3s ease, opacity 0.3s ease;
-      cursor: grab;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
+      width: 100%; max-width: 360px; height: 430px; background: var(--card-bg);
+      border-radius: 20px; overflow: hidden; position: relative; display: flex; flex-direction: column; justify-content: flex-end;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
     }
-
-    .card img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-    }
-
-    .card-overlay {
-      position: relative;
-      z-index: 2;
-      padding: 20px;
-      background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
-      color: #fff;
-    }
-    .card-name { font-size: 1.5rem; font-weight: 700; }
-    .card-name span { font-weight: 400; font-size: 1.2rem; margin-left: 6px; }
-    .card-bio { font-size: 0.9rem; color: #e5e7eb; margin-top: 6px; line-height: 1.4; }
-    .card-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-    .tag {
-      background: rgba(255,255,255,0.18);
-      backdrop-filter: blur(6px);
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 0.75rem;
-    }
-
-    /* Badge LIKE / NOPE */
-    .badge {
-      position: absolute;
-      top: 24px;
-      padding: 6px 14px;
-      border: 3px solid;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 1.2rem;
-      letter-spacing: 2px;
-      opacity: 0;
-      z-index: 3;
-      pointer-events: none;
-    }
-    .badge.like { left: 20px; color: var(--like); border-color: var(--like); transform: rotate(-15deg); }
-    .badge.nope { right: 20px; color: var(--nope); border-color: var(--nope); transform: rotate(15deg); }
-
-    /* Tombol Aksi */
-    .actions {
-      display: flex;
-      justify-content: center;
-      gap: 28px;
-      padding: 16px 0 26px;
-    }
-    .btn {
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      border: none;
-      font-size: 1.6rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
-      transition: transform 0.15s ease;
-    }
-    .btn:active { transform: scale(0.9); }
-    .btn-nope { background: #262933; color: var(--nope); }
+    .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .card-info { position: relative; z-index: 2; padding: 18px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); color: #fff; }
+    .card-info h3 { font-size: 1.4rem; }
+    .card-info p { font-size: 0.9rem; color: #e5e7eb; margin-top: 4px; }
+    .actions { display: flex; justify-content: center; gap: 28px; padding-top: 16px; }
+    .circle-btn { width: 58px; height: 58px; border-radius: 50%; border: none; font-size: 1.4rem; cursor: pointer; }
+    .btn-nope { background: #262933; color: var(--accent); }
     .btn-like { background: var(--accent); color: #fff; }
 
-    /* Empty State */
-    .empty { text-align: center; color: var(--hint); padding: 20px; }
-    .empty button {
-      margin-top: 14px;
-      padding: 10px 20px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
+    /* List Match & Chat */
+    .match-item {
+      display: flex; align-items: center; gap: 12px; background: var(--card-bg);
+      padding: 12px; border-radius: 12px; margin-bottom: 10px; cursor: pointer;
     }
-
-    /* Modal Match */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.85);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-      padding: 20px;
-    }
-    .modal.active { display: flex; }
-    .modal-box {
-      background: var(--card-bg);
-      padding: 28px 24px;
-      border-radius: 20px;
-      text-align: center;
-      width: 100%;
-      max-width: 320px;
-    }
-    .modal-box h2 { color: var(--like); font-size: 1.8rem; margin-bottom: 8px; }
-    .modal-box p { color: var(--hint); font-size: 0.95rem; margin-bottom: 20px; }
-    .modal-box button {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-    }
+    .match-item img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+    .chat-box { flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-bottom: 10px; }
+    .msg { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 0.9rem; }
+    .msg.me { align-self: flex-end; background: var(--accent); color: #fff; }
+    .msg.them { align-self: flex-start; background: var(--card-bg); color: var(--text); }
+    .chat-input { display: flex; gap: 8px; padding-top: 8px; }
+    .chat-input input { flex: 1; padding: 10px 12px; border-radius: 10px; border: none; background: var(--card-bg); color: var(--text); }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">🔥 StageUp69</div>
-    <div class="user-greet" id="userGreet">Halo!</div>
-  </header>
+<header>
+  <div class="brand">🔥 StageUp69</div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('discover')">Cari</button>
+    <button class="tab-btn" onclick="switchTab('matches')">Match</button>
+    <button class="tab-btn" onclick="switchTab('profile')">Profil</button>
+  </div>
+</header>
 
-  <div class="card-container" id="cardContainer"></div>
+<!-- View: Daftar / Edit Profil -->
+<div class="view" id="view-profile">
+  <div class="form-box">
+    <h2 style="text-align:center;">Profil Kamu</h2>
+    <input type="text" id="pName" placeholder="Nama Panggilan">
+    <input type="number" id="pAge" placeholder="Umur (contoh: 22)">
+    <textarea id="pBio" rows="3" placeholder="Bio singkat kamu..."></textarea>
+    <input type="url" id="pPhoto" placeholder="Link Foto Profil (https://...)">
+    <button class="btn-primary" onclick="saveProfile()">Simpan Profil</button>
+  </div>
+</div>
 
+<!-- View: Swipe / Cari Match -->
+<div class="view active" id="view-discover">
+  <div class="card-wrap" id="cardWrap">Memuat profil...</div>
   <div class="actions">
-    <button class="btn btn-nope" onclick="swipeCard('left')">✕</button>
-    <button class="btn btn-like" onclick="swipeCard('right')">❤</button>
+    <button class="circle-btn btn-nope" onclick="handleSwipe('pass')">✕</button>
+    <button class="circle-btn btn-like" onclick="handleSwipe('like')">❤</button>
   </div>
+</div>
 
-  <!-- Pop-up Match -->
-  <div class="modal" id="matchModal">
-    <div class="modal-box">
-      <h2>It's a Match! 🎉</h2>
-      <p id="matchText">Kamu dan dia saling menyukai.</p>
-      <button onclick="closeModal()">Lanjut Cari</button>
-    </div>
+<!-- View: Daftar Match -->
+<div class="view" id="view-matches">
+  <div id="matchesList">Memuat match...</div>
+</div>
+
+<!-- View: Chat Room -->
+<div class="view" id="view-chat">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+    <button class="tab-btn" onclick="switchTab('matches')">← Kembali</button>
+    <strong id="chatWith">Chat</strong>
   </div>
+  <div class="chat-box" id="chatBox"></div>
+  <div class="chat-input">
+    <input type="text" id="msgInput" placeholder="Tulis pesan...">
+    <button class="btn-primary" style="width:auto;padding:0 18px;" onclick="sendMessage()">Kirim</button>
+  </div>
+</div>
 
-  <script>
-    // Inisialisasi Telegram Web App
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand(); // Fullscreen di dalam Telegram
-      const user = tg.initDataUnsafe?.user;
-      if (user) {
-        document.getElementById('userGreet').textContent = `Halo, ${user.first_name}!`;
-      }
+<script>
+  // === CREDENTIALS SUPABASE STAGEUP69 ===
+  const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
+  // ======================================
+
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const tgUser = tg?.initDataUnsafe?.user;
+  const MY_ID = tgUser?.id || 9990001;
+  const MY_USERNAME = tgUser?.username || '';
+
+  let deck = [];
+  let activeMatchId = null;
+
+  async function init() {
+    const { data: me } = await db.from('profiles').select('*').eq('id', MY_ID).maybeSingle();
+    if (!me) {
+      document.getElementById('pName').value = tgUser?.first_name || '';
+      switchTab('profile');
+    } else {
+      document.getElementById('pName').value = me.name;
+      document.getElementById('pAge').value = me.age || '';
+      document.getElementById('pBio').value = me.bio || '';
+      document.getElementById('pPhoto').value = me.photo_url || '';
+      loadDeck();
     }
+  }
 
-    function haptic(type = 'light') {
-      try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
+  function switchTab(tab) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`view-${tab}`).classList.add('active');
+    if (tab === 'discover') loadDeck();
+    if (tab === 'matches') loadMatches();
+  }
+
+  async function saveProfile() {
+    const name = document.getElementById('pName').value.trim();
+    const age = parseInt(document.getElementById('pAge').value) || 20;
+    const bio = document.getElementById('pBio').value.trim();
+    const photo_url = document.getElementById('pPhoto').value.trim() || 'https://placehold.co/600x800/1a1d24/fff?text=StageUp69';
+    if (!name) return alert('Nama wajib diisi!');
+
+    const { error } = await db.from('profiles').upsert({ id: MY_ID, name, username: MY_USERNAME, age, bio, photo_url });
+    if (error) return alert('Gagal simpan: ' + error.message);
+    alert('Profil tersimpan!');
+    switchTab('discover');
+  }
+
+  async function loadDeck() {
+    const wrap = document.getElementById('cardWrap');
+    const { data: swiped } = await db.from('swipes').select('to_user_id').eq('from_user_id', MY_ID);
+    const excludeIds = [MY_ID, ...(swiped || []).map(s => s.to_user_id)];
+
+    const { data: users } = await db.from('profiles').select('*').not('id', 'in', `(${excludeIds.join(',')})`).limit(20);
+    deck = users || [];
+    renderCard();
+  }
+
+  function renderCard() {
+    const wrap = document.getElementById('cardWrap');
+    if (deck.length === 0) {
+      wrap.innerHTML = `<p style="color:var(--hint);text-align:center;">Belum ada user baru lagi.<br>Ajak teman buka bot ini!</p>`;
+      return;
     }
-
-    // Data profil dummy (nanti bisa diganti database/Supabase)
-    const profiles = [
-      {
-        name: "Nadia", age: 22,
-        bio: "Suka kopi hitam, dengerin musik indie, dan jalan sore.",
-        tags: ["Kopi", "Musik", "Travel"],
-        img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=80"
-      },
-      {
-        name: "Citra", age: 23,
-        bio: "Gamers santai, lagi cari temen mabar & ngobrol seru.",
-        tags: ["Gaming", "Film", "Cat Lover"],
-        img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=700&q=80"
-      },
-      {
-        name: "Dina", age: 21,
-        bio: "Desainer grafis yang hobi kuliner malam.",
-        tags: ["Desain", "Kuliner", "Photography"],
-        img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=700&q=80"
-      }
-    ];
-
-    let currentIndex = 0;
-    const container = document.getElementById('cardContainer');
-
-    function renderCards() {
-      container.innerHTML = '';
-      if (currentIndex >= profiles.length) {
-        container.innerHTML = `
-          <div class="empty">
-            <p>Semua profil sudah dilihat.</p>
-            <button onclick="resetDeck()">Ulangi Lagi</button>
-          </div>`;
-        return;
-      }
-
-      const p = profiles[currentIndex];
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.id = 'activeCard';
-      card.innerHTML = `
-        <div class="badge like" id="likeBadge">LIKE</div>
-        <div class="badge nope" id="nopeBadge">NOPE</div>
-        <img src="${p.img}" alt="${p.name}">
-        <div class="card-overlay">
-          <div class="card-name">${p.name}<span>${p.age}</span></div>
-          <div class="card-bio">${p.bio}</div>
-          <div class="card-tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+    const u = deck[0];
+    wrap.innerHTML = `
+      <div class="card">
+        <img src="${u.photo_url}" alt="${u.name}">
+        <div class="card-info">
+          <h3>${u.name}, ${u.age || ''}</h3>
+          <p>${u.bio || 'Belum ada bio.'}</p>
         </div>
-      `;
-      container.appendChild(card);
-      attachDrag(card);
+      </div>`;
+  }
+
+  async function handleSwipe(action) {
+    if (deck.length === 0) return;
+    const target = deck.shift();
+    renderCard();
+
+    await db.from('swipes').insert({ from_user_id: MY_ID, to_user_id: target.id, action });
+
+    if (action === 'like') {
+      const { data: mutual } = await db.from('swipes')
+        .select('*').eq('from_user_id', target.id).eq('to_user_id', MY_ID).eq('action', 'like').maybeSingle();
+      if (mutual) {
+        const u1 = Math.min(MY_ID, target.id);
+        const u2 = Math.max(MY_ID, target.id);
+        await db.from('matches').upsert({ user_1: u1, user_2: u2 });
+        alert(`🎉 MATCH! Kamu dan ${target.name} saling menyukai!`);
+      }
     }
+  }
 
-    function swipeCard(dir) {
-      const card = document.getElementById('activeCard');
-      if (!card) return;
-      haptic(dir === 'right' ? 'medium' : 'light');
-
-      const moveX = dir === 'right' ? 420 : -420;
-      const rot = dir === 'right' ? 25 : -25;
-      card.style.transform = `translateX(${moveX}px) rotate(${rot}deg)`;
-      card.style.opacity = '0';
-
-      const matchedProfile = profiles[currentIndex];
-      setTimeout(() => {
-        currentIndex++;
-        if (dir === 'right') {
-          document.getElementById('matchText').textContent = `Kamu dan ${matchedProfile.name} saling menyukai!`;
-          document.getElementById('matchModal').classList.add('active');
-        }
-        renderCards();
-      }, 260);
+  async function loadMatches() {
+    const list = document.getElementById('matchesList');
+    const { data: matches } = await db.from('matches').select('*').or(`user_1.eq.${MY_ID},user_2.eq.${MY_ID}`);
+    if (!matches || matches.length === 0) {
+      list.innerHTML = `<p style="color:var(--hint);text-align:center;">Belum ada match.</p>`;
+      return;
     }
-
-    function attachDrag(card) {
-      let startX = 0, currentX = 0, dragging = false;
-      const likeBadge = document.getElementById('likeBadge');
-      const nopeBadge = document.getElementById('nopeBadge');
-
-      const start = (e) => {
-        dragging = true;
-        startX = e.touches ? e.touches[0].clientX : e.clientX;
-        card.style.transition = 'none';
-      };
-
-      const move = (e) => {
-        if (!dragging) return;
-        const x = e.touches ? e.touches[0].clientX : e.clientX;
-        currentX = x - startX;
-        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.05}deg)`;
-        likeBadge.style.opacity = currentX > 30 ? Math.min(currentX / 100, 1) : 0;
-        nopeBadge.style.opacity = currentX < -30 ? Math.min(Math.abs(currentX) / 100, 1) : 0;
-      };
-
-      const end = () => {
-        if (!dragging) return;
-        dragging = false;
-        card.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-        if (currentX > 90) swipeCard('right');
-        else if (currentX < -90) swipeCard('left');
-        else {
-          card.style.transform = 'translateX(0) rotate(0)';
-          likeBadge.style.opacity = 0;
-          nopeBadge.style.opacity = 0;
-        }
-      };
-
-      card.addEventListener('touchstart', start);
-      card.addEventListener('touchmove', move);
-      card.addEventListener('touchend', end);
-      card.addEventListener('mousedown', start);
-      window.addEventListener('mousemove', move);
-      window.addEventListener('mouseup', end);
+    let html = '';
+    for (const m of matches) {
+      const otherId = m.user_1 === MY_ID ? m.user_2 : m.user_1;
+      const { data: other } = await db.from('profiles').select('*').eq('id', otherId).single();
+      if (other) {
+        html += `<div class="match-item" onclick="openChat('${m.id}', '${other.name}')">
+          <img src="${other.photo_url}">
+          <div><strong>${other.name}</strong><div style="font-size:0.8rem;color:var(--hint);">Ketuk untuk chat</div></div>
+        </div>`;
+      }
     }
+    list.innerHTML = html;
+  }
 
-    function closeModal() {
-      document.getElementById('matchModal').classList.remove('active');
-    }
+  async function openChat(matchId, name) {
+    activeMatchId = matchId;
+    document.getElementById('chatWith').textContent = name;
+    switchTab('chat');
+    loadMessages();
+  }
 
-    function resetDeck() {
-      currentIndex = 0;
-      renderCards();
-    }
+  async function loadMessages() {
+    if (!activeMatchId) return;
+    const box = document.getElementById('chatBox');
+    const { data: msgs } = await db.from('messages').select('*').eq('match_id', activeMatchId).order('created_at', { ascending: true });
+    box.innerHTML = (msgs || []).map(m => `<div class="msg ${m.sender_id === MY_ID ? 'me' : 'them'}">${m.content}</div>`).join('');
+    box.scrollTop = box.scrollHeight;
+  }
 
-    renderCards();
-  </script>
+  async function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const content = input.value.trim();
+    if (!content || !activeMatchId) return;
+    input.value = '';
+    await db.from('messages').insert({ match_id: activeMatchId, sender_id: MY_ID, content });
+    loadMessages();
+  }
+
+  init();
+</script>
 </body>
 </html>
