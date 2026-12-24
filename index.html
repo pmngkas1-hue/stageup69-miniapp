@@ -13,6 +13,7 @@
       --text: var(--tg-theme-text-color, #ffffff);
       --hint: var(--tg-theme-hint-color, #9ca3af);
       --accent: #ff4757;
+      --like: #2ed573;
       --gold: #facc15;
       --blue: #38bdf8;
     }
@@ -46,20 +47,33 @@
       display: flex; flex-direction: column; align-items: center; gap: 10px;
       box-shadow: 0 12px 28px rgba(0,0,0,0.35);
     }
+    .avatar-preview { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: var(--card-bg); border: 2px solid var(--accent); }
     .profile-card .avatar-preview { width: 120px; height: 120px; }
     .profile-meta { font-size: 0.85rem; color: var(--hint); }
     .profile-bio { font-size: 0.95rem; color: var(--text); margin: 4px 0 8px; line-height: 1.4; }
-    .vip-pill {
-      display: inline-block; padding: 4px 12px; border-radius: 99px;
-      font-size: 0.75rem; font-weight: 700;
-      background: rgba(250,204,21,0.15); color: var(--gold);
-    }
+    .vip-pill { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; background: rgba(250,204,21,0.15); color: var(--gold); }
+    .pv-gallery { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding: 4px 0; }
+    .pv-gallery img { width: 56px; height: 70px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0; }
 
-    /* Form Edit Profil */
+    /* Form Edit Profil & Multi-Foto Grid */
     .form-box { display: flex; flex-direction: column; gap: 12px; max-width: 400px; margin: auto; width: 100%; }
-    .photo-picker { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 4px; }
-    .avatar-preview { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: var(--card-bg); border: 2px solid var(--accent); }
-    .btn-upload { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; cursor: pointer; }
+    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .photo-slot {
+      aspect-ratio: 3 / 4; border-radius: 12px; background: var(--card-bg);
+      border: 1.5px dashed rgba(255,255,255,0.22); position: relative;
+      overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-slot .add-icon { font-size: 1.6rem; color: var(--hint); }
+    .photo-slot .del-btn {
+      position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+      border-radius: 50%; border: none; background: rgba(0,0,0,0.75); color: #fff;
+      font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .photo-slot .main-badge {
+      position: absolute; bottom: 4px; left: 4px; background: var(--accent);
+      color: #fff; font-size: 0.62rem; font-weight: 700; padding: 2px 5px; border-radius: 5px;
+    }
     .form-box input[type="text"],
     .form-box input[type="number"],
     .form-box select,
@@ -71,15 +85,29 @@
     .btn-secondary { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: var(--text); font-weight: 600; font-size: 0.95rem; cursor: pointer; }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Kartu Swipe */
-    .card-wrap { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; }
+    /* Kartu Swipe + Drag + Stempel LIKE/NOPE */
+    .card-wrap { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; }
     .card {
-      width: 100%; max-width: 360px; height: 410px; background: var(--card-bg);
+      width: 100%; max-width: 360px; height: 420px; background: var(--card-bg);
       border-radius: 20px; overflow: hidden; position: relative; display: flex; flex-direction: column; justify-content: flex-end;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45); user-select: none; touch-action: none; cursor: grab;
+      will-change: transform;
     }
-    .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .card-info { position: relative; z-index: 2; padding: 18px; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); color: #fff; }
+    .card:active { cursor: grabbing; }
+    .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .photo-bars { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; z-index: 4; pointer-events: none; }
+    .photo-bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.35); }
+    .photo-bar.active { background: #fff; }
+
+    .stamp {
+      position: absolute; top: 34px; z-index: 5; font-size: 2rem; font-weight: 900;
+      padding: 4px 12px; border-radius: 10px; border: 4px solid; letter-spacing: 2px;
+      opacity: 0; pointer-events: none;
+    }
+    .stamp.like { left: 18px; color: var(--like); border-color: var(--like); transform: rotate(-15deg); }
+    .stamp.nope { right: 18px; color: var(--accent); border-color: var(--accent); transform: rotate(15deg); }
+
+    .card-info { position: relative; z-index: 2; padding: 18px; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); color: #fff; pointer-events: none; }
     .card-info h3 { font-size: 1.4rem; }
     .card-dist { font-size: 0.82rem; color: var(--gold); margin-top: 2px; font-weight: 600; }
     .card-info p { font-size: 0.9rem; color: #e5e7eb; margin-top: 4px; }
@@ -102,8 +130,7 @@
     /* Modal Pilihan Paket VIP */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.78);
-      display: none; align-items: flex-end; justify-content: center; z-index: 999;
-      padding: 12px;
+      display: none; align-items: flex-end; justify-content: center; z-index: 999; padding: 12px;
     }
     .modal-overlay.show { display: flex; }
     .modal-sheet {
@@ -116,18 +143,53 @@
     .pkg-list { display: flex; flex-direction: column; gap: 10px; }
     .pkg-card {
       padding: 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.03); cursor: pointer;
-      display: flex; flex-direction: column; gap: 6px;
+      background: rgba(255,255,255,0.03); cursor: pointer; display: flex; flex-direction: column; gap: 6px;
     }
     .pkg-card.selected { border-color: var(--gold); background: rgba(250,204,21,0.08); }
     .pkg-top { display: flex; justify-content: space-between; align-items: center; }
     .pkg-title { font-weight: 700; font-size: 0.96rem; }
     .pkg-perks { font-size: 0.78rem; color: #d1d5db; line-height: 1.45; }
     .pkg-price { font-weight: 800; font-size: 0.98rem; color: var(--gold); white-space: nowrap; }
-    .pkg-badge {
-      display: inline-block; font-size: 0.63rem; font-weight: 800;
-      background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 6px; margin-left: 5px;
+    .pkg-badge { display: inline-block; font-size: 0.63rem; font-weight: 800; background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 6px; margin-left: 5px; }
+
+    /* Modal Pop-up IT'S A MATCH! */
+    .match-overlay {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, rgba(255,71,87,0.32), rgba(15,17,21,0.96) 70%);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 1000; padding: 20px; text-align: center;
     }
+    .match-overlay.show { display: flex; animation: fadeIn 0.25s ease; }
+    .match-card {
+      width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .match-title {
+      font-size: 2.2rem; font-weight: 900; font-style: italic;
+      background: linear-gradient(90deg, #ff6b81, #facc15);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+    }
+    .match-sub { font-size: 0.95rem; color: #e5e7eb; line-height: 1.4; }
+    .match-avatars {
+      display: flex; align-items: center; justify-content: center;
+      position: relative; margin: 12px 0;
+    }
+    .match-avatars img {
+      width: 118px; height: 118px; border-radius: 50%; object-fit: cover;
+      border: 4px solid #fff; box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+    }
+    .match-avatars img.me-av { transform: rotate(-8deg) translateX(12px); z-index: 1; }
+    .match-avatars img.them-av { transform: rotate(8deg) translateX(-12px); z-index: 2; }
+    .match-heart {
+      position: absolute; z-index: 3; font-size: 1.9rem;
+      background: var(--accent); width: 46px; height: 46px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 3px solid #fff; box-shadow: 0 6px 16px rgba(255,71,87,0.6);
+      animation: pulseHeart 0.9s infinite alternate;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes pulseHeart { from { transform: scale(1); } to { transform: scale(1.16); } }
   </style>
 </head>
 <body>
@@ -151,20 +213,20 @@
     <div class="profile-meta" id="pvMeta">Laki-laki • 20 th</div>
     <div class="profile-meta" id="pvLoc">📍 Belum ada lokasi</div>
     <div class="profile-bio" id="pvBio">Belum ada bio.</div>
+    <div class="pv-gallery" id="pvGallery"></div>
     <div class="profile-meta" id="pvSuperLike" style="color:var(--blue);font-weight:600;"></div>
     <div class="profile-meta" id="pvId" style="font-size:0.75rem;">ID: -</div>
-    <button class="btn-primary" style="margin-top:8px;" onclick="toggleEditProfile(true)">✏️ Edit Profil</button>
+    <button class="btn-primary" style="margin-top:8px;" onclick="toggleEditProfile(true)">✏️ Edit Profil & Foto</button>
     <button class="btn-secondary" onclick="updateGPS(true)">📍 Perbarui Lokasi GPS</button>
     <button class="btn-secondary" id="pvUpgradeBtn" onclick="openVipModal()">👑 Upgrade ke VIP</button>
   </div>
 
   <div class="form-box" id="profileEditMode" style="display:none;">
     <h2 style="text-align:center;">Edit Profil</h2>
-    <div class="photo-picker">
-      <img id="photoPreview" class="avatar-preview" src="https://placehold.co/300x300/1a1d24/fff?text=Foto" alt="Preview">
-      <label class="btn-upload" for="pPhotoFile">📷 Ganti Foto dari Galeri</label>
-      <input type="file" id="pPhotoFile" accept="image/*" style="display:none;" onchange="previewPhoto(event)">
-    </div>
+    <div style="font-size:0.8rem;color:var(--hint);text-align:center;">Foto Profil (maks. 6 foto, foto pertama jadi foto utama)</div>
+    <div class="photo-grid" id="editPhotoGrid"></div>
+    <input type="file" id="pPhotoFile" accept="image/*" multiple style="display:none;" onchange="handleAddPhotos(event)">
+
     <input type="text" id="pName" placeholder="Nama Panggilan">
     <select id="pGender">
       <option value="male">Laki-laki (Male)</option>
@@ -183,9 +245,9 @@
   <div class="limit-badge" id="limitBadge">Memuat kuota...</div>
   <div class="card-wrap" id="cardWrap">Memuat profil...</div>
   <div class="actions">
-    <button class="circle-btn btn-nope" onclick="handleSwipe('pass')">✕</button>
-    <button class="circle-btn btn-super" title="Super Like" onclick="handleSwipe('superlike')">⭐</button>
-    <button class="circle-btn btn-like" onclick="handleSwipe('like')">❤</button>
+    <button class="circle-btn btn-nope" onclick="animateAndSwipe('pass')">✕</button>
+    <button class="circle-btn btn-super" title="Super Like" onclick="animateAndSwipe('superlike')">⭐</button>
+    <button class="circle-btn btn-like" onclick="animateAndSwipe('like')">❤</button>
   </div>
 </div>
 
@@ -212,6 +274,21 @@
   </div>
 </div>
 
+<!-- Modal Pop-up IT'S A MATCH! -->
+<div class="match-overlay" id="matchModal">
+  <div class="match-card">
+    <div class="match-title">It's a Match!</div>
+    <div class="match-sub" id="matchSub">Kamu dan pasanganmu saling menyukai!</div>
+    <div class="match-avatars">
+      <img id="matchMyPhoto" class="me-av" src="" alt="Foto Kamu">
+      <div class="match-heart">❤</div>
+      <img id="matchThemPhoto" class="them-av" src="" alt="Foto Pasangan">
+    </div>
+    <button class="btn-primary" onclick="goToMatchedChat()">💬 Kirim Pesan Sekarang</button>
+    <button class="btn-secondary" onclick="closeMatchModal()">Lanjut Swipe</button>
+  </div>
+</div>
+
 <!-- Modal Pilihan Paket VIP (3 Tier) -->
 <div class="modal-overlay" id="vipModal">
   <div class="modal-sheet">
@@ -225,10 +302,7 @@
           <div class="pkg-title">7 Hari (Basic)</div>
           <div class="pkg-price">Rp 10.000</div>
         </div>
-        <div class="pkg-perks">
-          ✓ Unlimited Like<br>
-          ✓ Badge VIP 👑
-        </div>
+        <div class="pkg-perks">✓ Unlimited Like<br>✓ Badge VIP 👑</div>
       </div>
 
       <div class="pkg-card selected" data-pkg="populer" data-name="30 Hari (Populer)" data-price="Rp 25.000" onclick="selectPkg(this)">
@@ -236,11 +310,7 @@
           <div class="pkg-title">30 Hari (Populer) <span class="pkg-badge">POPULER</span></div>
           <div class="pkg-price">Rp 25.000</div>
         </div>
-        <div class="pkg-perks">
-          ✓ Unlimited Like + Badge VIP 👑<br>
-          ✓ Super Like 8x ⭐<br>
-          ✓ Lihat Siapa yang Like Kamu
-        </div>
+        <div class="pkg-perks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 8x ⭐<br>✓ Lihat Siapa yang Like Kamu</div>
       </div>
 
       <div class="pkg-card" data-pkg="sultan" data-name="30 Hari (Sultan)" data-price="Rp 60.000" onclick="selectPkg(this)">
@@ -248,12 +318,7 @@
           <div class="pkg-title">30 Hari (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span></div>
           <div class="pkg-price">Rp 60.000</div>
         </div>
-        <div class="pkg-perks">
-          ✓ Unlimited Like + Badge VIP 👑<br>
-          ✓ Super Like 15x ⭐<br>
-          ✓ Lihat Siapa yang Like Kamu<br>
-          ✓ <b>Profile Boost 🚀</b>
-        </div>
+        <div class="pkg-perks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 15x ⭐<br>✓ Lihat Siapa yang Like Kamu<br>✓ <b>Profile Boost</b> (tetap muncul acak walau sudah di-unlike)</div>
       </div>
     </div>
     <button class="btn-primary" id="btnCheckout" onclick="proceedPayment()">Lanjut Bayar — Rp 25.000</button>
@@ -265,6 +330,7 @@
   const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
   const FREE_LIKE_LIMIT = 20;
   const RESET_HOURS = 8;
+  const MAX_PHOTOS = 6;
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const tg = window.Telegram?.WebApp;
@@ -275,18 +341,21 @@
   const MY_USERNAME = tgUser?.username || '';
 
   let deck = [];
+  let activePhotoIdx = 0;
   let activeMatchId = null;
+  let lastMatchedData = null; // { matchId, name }
   let currentPhotoUrl = 'https://placehold.co/600x800/1a1d24/fff?text=StageUp69';
-  let selectedFile = null;
+  let editPhotos = [];
   let myGender = 'male';
   let isMePremium = false;
-  let myVipTier = 'free'; // 'free' | 'basic' | 'populer' | 'sultan'
+  let myVipTier = 'free';
   let mySuperLikes = 0;
   let hasProfile = false;
   let likesUsedInWindow = 0;
   let myProfile = null;
   let myLat = null;
   let myLng = null;
+  let isAnimating = false;
 
   let selectedPkg = { id: 'populer', name: '30 Hari (Populer)', price: 'Rp 25.000' };
 
@@ -294,27 +363,92 @@
     return myVipTier === 'populer' || myVipTier === 'sultan';
   }
 
-  function openVipModal() {
-    document.getElementById('vipModal').classList.add('show');
+  function openVipModal() { document.getElementById('vipModal').classList.add('show'); }
+  function closeVipModal() { document.getElementById('vipModal').classList.remove('show'); }
+
+  function showMatchModal(targetUser, matchId) {
+    lastMatchedData = { matchId, name: targetUser.name };
+    const myPhotos = myProfile ? getUserPhotos(myProfile) : [currentPhotoUrl];
+    const themPhotos = getUserPhotos(targetUser);
+    document.getElementById('matchMyPhoto').src = myPhotos[0];
+    document.getElementById('matchThemPhoto').src = themPhotos[0];
+    document.getElementById('matchSub').textContent = `Kamu dan ${targetUser.name} saling menyukai!`;
+    document.getElementById('matchModal').classList.add('show');
   }
 
-  function closeVipModal() {
-    document.getElementById('vipModal').classList.remove('show');
+  function closeMatchModal() {
+    document.getElementById('matchModal').classList.remove('show');
+  }
+
+  function goToMatchedChat() {
+    closeMatchModal();
+    if (lastMatchedData && lastMatchedData.matchId) {
+      openChat(lastMatchedData.matchId, lastMatchedData.name);
+    } else {
+      switchTab('matches');
+    }
   }
 
   function selectPkg(el) {
     document.querySelectorAll('.pkg-card').forEach(c => c.classList.remove('selected'));
     el.classList.add('selected');
-    selectedPkg = {
-      id: el.dataset.pkg,
-      name: el.dataset.name,
-      price: el.dataset.price
-    };
+    selectedPkg = { id: el.dataset.pkg, name: el.dataset.name, price: el.dataset.price };
     document.getElementById('btnCheckout').textContent = `Lanjut Bayar — ${selectedPkg.price}`;
   }
 
   function proceedPayment() {
-    alert(`Paket dipilih: ${selectedPkg.name} (${selectedPkg.price})\nID Telegram: ${MY_ID}\n\nIntegrasi pembayaran otomatis (QRIS / Stars) siap disambungkan di langkah selanjutnya.`);
+    alert(`Paket dipilih: ${selectedPkg.name} (${selectedPkg.price})\nID Telegram: ${MY_ID}\n\nIntegrasi pembayaran otomatis (QRIS / Stars) siap disambungkan.`);
+  }
+
+  function getUserPhotos(u) {
+    if (Array.isArray(u.photos) && u.photos.length > 0) return u.photos;
+    if (u.photo_url) return [u.photo_url];
+    return [currentPhotoUrl];
+  }
+
+  function renderEditPhotoGrid() {
+    const grid = document.getElementById('editPhotoGrid');
+    let html = '';
+    for (let i = 0; i < MAX_PHOTOS; i++) {
+      const item = editPhotos[i];
+      if (item) {
+        const src = item.type === 'url' ? item.value : item.preview;
+        html += `
+          <div class="photo-slot">
+            <img src="${src}" alt="Foto ${i + 1}">
+            ${i === 0 ? '<span class="main-badge">UTAMA</span>' : ''}
+            <button type="button" class="del-btn" onclick="removeEditPhoto(${i})">✕</button>
+          </div>`;
+      } else {
+        html += `
+          <div class="photo-slot" onclick="document.getElementById('pPhotoFile').click()">
+            <span class="add-icon">+</span>
+          </div>`;
+      }
+    }
+    grid.innerHTML = html;
+  }
+
+  function handleAddPhotos(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const remaining = MAX_PHOTOS - editPhotos.length;
+    files.slice(0, remaining).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (editPhotos.length < MAX_PHOTOS) {
+          editPhotos.push({ type: 'file', file, preview: e.target.result });
+          renderEditPhotoGrid();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = '';
+  }
+
+  function removeEditPhoto(index) {
+    editPhotos.splice(index, 1);
+    renderEditPhotoGrid();
   }
 
   function calcDistanceKm(lat1, lon1, lat2, lon2) {
@@ -352,20 +486,13 @@
     );
   }
 
-  function previewPhoto(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    selectedFile = file;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      document.getElementById('photoPreview').src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
   function renderProfileView() {
     if (!myProfile) return;
-    document.getElementById('pvPhoto').src = myProfile.photo_url || currentPhotoUrl;
+    const photos = getUserPhotos(myProfile);
+    document.getElementById('pvPhoto').src = photos[0];
+    document.getElementById('pvGallery').innerHTML = photos.length > 1
+      ? photos.map(p => `<img src="${p}" alt="Galeri">`).join('')
+      : '';
     document.getElementById('pvName').textContent = myProfile.name || '-';
     const genderLabel = (myProfile.gender === 'female') ? 'Perempuan' : 'Laki-laki';
     document.getElementById('pvMeta').textContent = `${genderLabel} • ${myProfile.age || '-'} th`;
@@ -387,14 +514,20 @@
     document.getElementById('profileViewMode').style.display = editing ? 'none' : 'flex';
     document.getElementById('profileEditMode').style.display = editing ? 'flex' : 'none';
     document.getElementById('btnCancelEdit').style.display = hasProfile ? 'block' : 'none';
-    if (editing && myProfile) {
-      document.getElementById('pName').value = myProfile.name || '';
-      document.getElementById('pGender').value = myProfile.gender || 'male';
-      document.getElementById('pAge').value = myProfile.age || '';
-      document.getElementById('pCity').value = myProfile.city || '';
-      document.getElementById('pBio').value = myProfile.bio || '';
-      document.getElementById('photoPreview').src = myProfile.photo_url || currentPhotoUrl;
-      selectedFile = null;
+    if (editing) {
+      if (myProfile) {
+        document.getElementById('pName').value = myProfile.name || '';
+        document.getElementById('pGender').value = myProfile.gender || 'male';
+        document.getElementById('pAge').value = myProfile.age || '';
+        document.getElementById('pCity').value = myProfile.city || '';
+        document.getElementById('pBio').value = myProfile.bio || '';
+        editPhotos = getUserPhotos(myProfile)
+          .filter(url => !url.includes('placehold.co'))
+          .map(url => ({ type: 'url', value: url }));
+      } else {
+        editPhotos = [];
+      }
+      renderEditPhotoGrid();
     }
   }
 
@@ -490,36 +623,37 @@
 
     const btn = document.getElementById('btnSave');
     btn.disabled = true;
-    btn.textContent = 'Menyimpan...';
+    btn.textContent = 'Menyimpan foto...';
 
-    let finalPhotoUrl = currentPhotoUrl;
+    const finalPhotos = [];
+    for (let i = 0; i < editPhotos.length; i++) {
+      const item = editPhotos[i];
+      if (item.type === 'url') {
+        finalPhotos.push(item.value);
+      } else {
+        const ext = item.file.name.split('.').pop() || 'jpg';
+        const filePath = `${MY_ID}-${Date.now()}-${i}.${ext}`;
+        const { error: uploadError } = await db.storage
+          .from('avatars')
+          .upload(filePath, item.file, { upsert: true });
 
-    if (selectedFile) {
-      const ext = selectedFile.name.split('.').pop() || 'jpg';
-      const filePath = `${MY_ID}-${Date.now()}.${ext}`;
-      const { error: uploadError } = await db.storage
-        .from('avatars')
-        .upload(filePath, selectedFile, { upsert: true });
-
-      if (uploadError) {
-        btn.disabled = false;
-        btn.textContent = 'Simpan Perubahan';
-        return alert('Gagal upload foto: ' + uploadError.message);
+        if (uploadError) {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Perubahan';
+          return alert('Gagal upload foto: ' + uploadError.message);
+        }
+        const { data: urlData } = db.storage.from('avatars').getPublicUrl(filePath);
+        finalPhotos.push(urlData.publicUrl);
       }
-
-      const { data: urlData } = db.storage.from('avatars').getPublicUrl(filePath);
-      finalPhotoUrl = urlData.publicUrl;
-      currentPhotoUrl = finalPhotoUrl;
-      selectedFile = null;
     }
 
+    const coverUrl = finalPhotos[0] || currentPhotoUrl;
     const updated = {
       id: MY_ID, name, username: MY_USERNAME, gender, age, city, bio,
-      photo_url: finalPhotoUrl, lat: myLat, lng: myLng
+      photo_url: coverUrl, photos: finalPhotos, lat: myLat, lng: myLng
     };
 
     const { error } = await db.from('profiles').upsert(updated);
-
     btn.disabled = false;
     btn.textContent = 'Simpan Perubahan';
 
@@ -527,6 +661,7 @@
 
     hasProfile = true;
     myGender = gender;
+    currentPhotoUrl = coverUrl;
     myProfile = { ...(myProfile || {}), ...updated };
     renderProfileView();
     toggleEditProfile(false);
@@ -545,7 +680,6 @@
       .neq('id', MY_ID)
       .limit(50);
 
-    // Profile Boost: user Sultan tetap bisa muncul kembali secara acak walaupun pernah di-pass/unlike
     const filtered = (users || []).filter(u => {
       if (likedIds.includes(u.id)) return false;
       if (passedIds.includes(u.id)) {
@@ -556,8 +690,7 @@
 
     deck = filtered.map(u => ({
       ...u,
-      distanceKm: calcDistanceKm(myLat, myLng, u.lat, u.lng),
-      isBoosted: u.vip_tier === 'sultan'
+      distanceKm: calcDistanceKm(myLat, myLng, u.lat, u.lng)
     })).sort((a, b) => {
       if (a.distanceKm != null && b.distanceKm != null) return a.distanceKm - b.distanceKm;
       if (a.distanceKm != null) return -1;
@@ -565,7 +698,122 @@
       return Math.random() - 0.5;
     });
 
+    activePhotoIdx = 0;
     renderCard();
+  }
+
+  function stepCardPhoto(dir) {
+    if (deck.length === 0) return;
+    const photos = getUserPhotos(deck[0]);
+    if (photos.length <= 1) return;
+    activePhotoIdx = (activePhotoIdx + dir + photos.length) % photos.length;
+    renderCard();
+  }
+
+  function attachCardGestures(card) {
+    let startX = 0;
+    let startY = 0;
+    let currentX = 0;
+    let dragging = false;
+    const likeStamp = card.querySelector('.stamp.like');
+    const nopeStamp = card.querySelector('.stamp.nope');
+
+    card.addEventListener('pointerdown', (e) => {
+      if (isAnimating) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      currentX = 0;
+      card.style.transition = 'none';
+      card.setPointerCapture(e.pointerId);
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      currentX = e.clientX - startX;
+      const rotate = currentX * 0.06;
+      card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+      const progress = Math.min(1, Math.abs(currentX) / 90);
+      if (currentX > 0) {
+        likeStamp.style.opacity = progress;
+        nopeStamp.style.opacity = 0;
+      } else {
+        nopeStamp.style.opacity = progress;
+        likeStamp.style.opacity = 0;
+      }
+    });
+
+    card.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const movedX = Math.abs(e.clientX - startX);
+      const movedY = Math.abs(e.clientY - startY);
+
+      if (movedX < 10 && movedY < 10) {
+        card.style.transform = '';
+        likeStamp.style.opacity = 0;
+        nopeStamp.style.opacity = 0;
+        const rect = card.getBoundingClientRect();
+        const isRight = (e.clientX - rect.left) > rect.width / 2;
+        stepCardPhoto(isRight ? 1 : -1);
+        return;
+      }
+
+      if (currentX > 100) {
+        animateAndSwipe('like');
+      } else if (currentX < -100) {
+        animateAndSwipe('pass');
+      } else {
+        card.style.transition = 'transform 0.25s ease';
+        card.style.transform = '';
+        likeStamp.style.opacity = 0;
+        nopeStamp.style.opacity = 0;
+      }
+    });
+  }
+
+  async function animateAndSwipe(action) {
+    if (deck.length === 0 || isAnimating) return;
+
+    if (action === 'superlike' && mySuperLikes <= 0) {
+      alert('Kuota Super Like kamu habis! Upgrade ke paket Populer (8x) atau Sultan (15x).');
+      openVipModal();
+      return;
+    }
+
+    if (action === 'like' && !isMePremium) {
+      await refreshLikeQuota();
+      if (likesUsedInWindow >= FREE_LIKE_LIMIT) {
+        const card = document.getElementById('activeCard');
+        if (card) {
+          card.style.transition = 'transform 0.25s ease';
+          card.style.transform = '';
+        }
+        openVipModal();
+        return;
+      }
+    }
+
+    const card = document.getElementById('activeCard');
+    if (!card) return;
+    isAnimating = true;
+    card.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
+    if (action === 'like') {
+      card.querySelector('.stamp.like').style.opacity = 1;
+      card.style.transform = 'translateX(420px) rotate(18deg)';
+    } else if (action === 'pass') {
+      card.querySelector('.stamp.nope').style.opacity = 1;
+      card.style.transform = 'translateX(-420px) rotate(-18deg)';
+    } else {
+      card.style.transform = 'translateY(-420px) scale(0.95)';
+    }
+    card.style.opacity = '0';
+
+    setTimeout(() => {
+      isAnimating = false;
+      handleSwipe(action);
+    }, 260);
   }
 
   function renderCard() {
@@ -575,6 +823,13 @@
       return;
     }
     const u = deck[0];
+    const photos = getUserPhotos(u);
+    if (activePhotoIdx >= photos.length) activePhotoIdx = 0;
+
+    const barsHtml = photos.length > 1
+      ? `<div class="photo-bars">${photos.map((_, idx) => `<div class="photo-bar ${idx === activePhotoIdx ? 'active' : ''}"></div>`).join('')}</div>`
+      : '';
+
     const badge = u.is_premium ? ' <span title="VIP Member">👑</span>' : '';
     let distText = '';
     if (u.distanceKm != null) {
@@ -585,38 +840,39 @@
     }
 
     wrap.innerHTML = `
-      <div class="card">
-        <img src="${u.photo_url}" alt="${u.name}">
+      <div class="card" id="activeCard">
+        ${barsHtml}
+        <div class="stamp like">LIKE</div>
+        <div class="stamp nope">NOPE</div>
+        <img src="${photos[activePhotoIdx]}" alt="${u.name}">
         <div class="card-info">
           <h3>${u.name}${badge}, ${u.age || ''}</h3>
           ${distText}
           <p>${u.bio || 'Belum ada bio.'}</p>
         </div>
       </div>`;
+    attachCardGestures(document.getElementById('activeCard'));
+  }
+
+  async function ensureMatchRecord(targetId) {
+    const u1 = Math.min(MY_ID, targetId);
+    const u2 = Math.max(MY_ID, targetId);
+    await db.from('matches').upsert({ user_1: u1, user_2: u2 });
+    const { data: matchRow } = await db.from('matches')
+      .select('id').eq('user_1', u1).eq('user_2', u2).maybeSingle();
+    return matchRow?.id || null;
   }
 
   async function handleSwipe(action) {
     if (deck.length === 0) return;
 
     if (action === 'superlike') {
-      if (mySuperLikes <= 0) {
-        alert('Kuota Super Like kamu habis! Upgrade ke paket Populer (8x) atau Sultan (15x).');
-        openVipModal();
-        return;
-      }
-      mySuperLikes--;
+      mySuperLikes = Math.max(0, mySuperLikes - 1);
       await db.from('profiles').update({ super_likes: mySuperLikes }).eq('id', MY_ID);
     }
 
-    if (action === 'like' && !isMePremium) {
-      await refreshLikeQuota();
-      if (likesUsedInWindow >= FREE_LIKE_LIMIT) {
-        openVipModal();
-        return;
-      }
-    }
-
     const target = deck.shift();
+    activePhotoIdx = 0;
     renderCard();
 
     await db.from('swipes').insert({ from_user_id: MY_ID, to_user_id: target.id, action });
@@ -626,10 +882,8 @@
       const { data: mutual } = await db.from('swipes')
         .select('*').eq('from_user_id', target.id).eq('to_user_id', MY_ID).in('action', ['like', 'superlike']).maybeSingle();
       if (mutual) {
-        const u1 = Math.min(MY_ID, target.id);
-        const u2 = Math.max(MY_ID, target.id);
-        await db.from('matches').upsert({ user_1: u1, user_2: u2 });
-        alert(`🎉 MATCH! Kamu dan ${target.name} saling menyukai!`);
+        const matchId = await ensureMatchRecord(target.id);
+        showMatchModal(target, matchId);
       } else if (action === 'superlike') {
         alert(`⭐ Kamu mengirim Super Like ke ${target.name}!`);
       }
@@ -667,8 +921,8 @@
     list.innerHTML = (likers || []).map(u => {
       const isSuper = incoming.some(i => i.from_user_id === u.id && i.action === 'superlike');
       return `
-      <div class="match-item" onclick="likeBack(${u.id}, '${u.name}')">
-        <img src="${u.photo_url}">
+      <div class="match-item" onclick="likeBack(${u.id})">
+        <img src="${getUserPhotos(u)[0]}">
         <div style="flex:1;">
           <strong>${u.name} ${u.is_premium ? '👑' : ''} ${isSuper ? '⭐' : ''}</strong>
           <div style="font-size:0.8rem;color:var(--hint);">${isSuper ? 'Mengirim Super Like!' : 'Menyukai kamu'} • Ketuk untuk Match!</div>
@@ -678,13 +932,12 @@
     }).join('');
   }
 
-  async function likeBack(targetId, targetName) {
+  async function likeBack(targetId) {
+    const { data: target } = await db.from('profiles').select('*').eq('id', targetId).single();
+    if (!target) return;
     await db.from('swipes').insert({ from_user_id: MY_ID, to_user_id: targetId, action: 'like' });
-    const u1 = Math.min(MY_ID, targetId);
-    const u2 = Math.max(MY_ID, targetId);
-    await db.from('matches').upsert({ user_1: u1, user_2: u2 });
-    alert(`🎉 MATCH! Kamu dan ${targetName} sekarang bisa chat!`);
-    switchTab('matches');
+    const matchId = await ensureMatchRecord(targetId);
+    showMatchModal(target, matchId);
   }
 
   async function loadMatches() {
@@ -700,7 +953,7 @@
       const { data: other } = await db.from('profiles').select('*').eq('id', otherId).single();
       if (other) {
         html += `<div class="match-item" onclick="openChat('${m.id}', '${other.name}')">
-          <img src="${other.photo_url}">
+          <img src="${getUserPhotos(other)[0]}">
           <div><strong>${other.name} ${other.is_premium ? '👑' : ''}</strong><div style="font-size:0.8rem;color:var(--hint);">Ketuk untuk chat</div></div>
         </div>`;
       }
