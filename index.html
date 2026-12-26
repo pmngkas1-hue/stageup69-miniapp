@@ -1,1426 +1,248 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>StageUp69 — Real Dating App</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StageUp69</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Tempel script SDK resmi dari tombol Show code Adsgram UnitID 68048 di sini jika diperlukan -->
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #0f1115);
-      --card-bg: var(--tg-theme-secondary-bg-color, #1a1d24);
-      --text: var(--tg-theme-text-color, #ffffff);
-      --hint: var(--tg-theme-hint-color, #9ca3af);
-      --accent: #ff4757;
-      --like: #2ed573;
-      --gold: #facc15;
-      --blue: #38bdf8;
+      --bg: #181c28;
+      --panel: #251b3d;
+      --card: #332454;
+      --accent: #a855f7;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    
-    /* Navigasi Tab + Tombol Bahasa di Tengah */
-    header { padding: 12px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .brand { font-size: 0.96rem; font-weight: 800; color: var(--accent); white-space: nowrap; }
-    .lang-btn {
-      background: rgba(255,255,255,0.09); color: var(--gold); border: 1px solid rgba(250,204,21,0.35);
-      padding: 4px 8px; border-radius: 99px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
-      white-space: nowrap; flex-shrink: 0; letter-spacing: 0.3px;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
     }
-    .lang-btn:active { transform: scale(0.95); }
-    .tabs { display: flex; gap: 4px; }
-    .tab-btn { background: rgba(255,255,255,0.08); color: var(--text); border: none; padding: 6px 8px; border-radius: 8px; font-size: 0.72rem; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: var(--accent); font-weight: 700; }
-
-    /* Views */
-    .view { flex: 1; display: none; flex-direction: column; overflow-y: auto; padding: 16px; }
-    .view.active { display: flex; }
-
-    /* Info Sisa Limit Like */
-    .limit-badge {
-      text-align: center; font-size: 0.8rem; color: var(--hint);
-      margin-bottom: 10px; background: rgba(255,255,255,0.06);
-      padding: 6px 12px; border-radius: 99px; align-self: center;
-    }
-    .limit-badge.vip { color: var(--gold); background: rgba(250,204,21,0.12); font-weight: 600; }
-    .limit-badge.empty { color: #ff6b81; background: rgba(255,71,87,0.12); font-weight: 600; }
-
-    /* Mode Lihat Profil */
-    .profile-card {
-      background: var(--card-bg); border-radius: 20px; padding: 24px 18px;
-      max-width: 400px; margin: auto; width: 100%; text-align: center;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
-    }
-    .avatar-preview { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; background: var(--card-bg); border: 2px solid var(--accent); }
-    .profile-card .avatar-preview { width: 120px; height: 120px; }
-    .profile-meta { font-size: 0.85rem; color: var(--hint); }
-    .profile-bio { font-size: 0.95rem; color: var(--text); margin: 4px 0 8px; line-height: 1.4; }
-    .vip-pill { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; background: rgba(250,204,21,0.15); color: var(--gold); }
-    .pv-gallery { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding: 4px 0; }
-    .pv-gallery img { width: 56px; height: 70px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.12); flex-shrink: 0; }
-
-    /* Form Edit Profil & Multi-Foto Grid */
-    .form-box { display: flex; flex-direction: column; gap: 12px; max-width: 400px; margin: auto; width: 100%; }
-    .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .photo-slot {
-      aspect-ratio: 3 / 4; border-radius: 12px; background: var(--card-bg);
-      border: 1.5px dashed rgba(255,255,255,0.22); position: relative;
-      overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
-    .photo-slot .add-icon { font-size: 1.6rem; color: var(--hint); }
-    .photo-slot .del-btn {
-      position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
-      border-radius: 50%; border: none; background: rgba(0,0,0,0.75); color: #fff;
-      font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .photo-slot .main-badge {
-      position: absolute; bottom: 4px; left: 4px; background: var(--accent);
-      color: #fff; font-size: 0.62rem; font-weight: 700; padding: 2px 5px; border-radius: 5px;
-    }
-    .form-box input[type="text"],
-    .form-box input[type="number"],
-    .form-box select,
-    .form-box textarea {
-      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
-      background: var(--card-bg); color: var(--text); font-size: 0.95rem;
-    }
-    .btn-primary { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
-    .btn-secondary { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: var(--text); font-weight: 600; font-size: 0.95rem; cursor: pointer; }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    /* Kartu Swipe + Drag + Stempel LIKE/NOPE */
-    .card-wrap { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; }
-    .card {
-      width: 100%; max-width: 360px; height: 420px; background: var(--card-bg);
-      border-radius: 20px; overflow: hidden; position: relative; display: flex; flex-direction: column; justify-content: flex-end;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.45); user-select: none; touch-action: none; cursor: grab;
-      will-change: transform;
-    }
-    .card:active { cursor: grabbing; }
-    .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .photo-bars { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 4px; z-index: 4; pointer-events: none; }
-    .photo-bar { flex: 1; height: 3.5px; border-radius: 99px; background: rgba(255,255,255,0.35); }
-    .photo-bar.active { background: #fff; }
-
-    .stamp {
-      position: absolute; top: 34px; z-index: 5; font-size: 2rem; font-weight: 900;
-      padding: 4px 12px; border-radius: 10px; border: 4px solid; letter-spacing: 2px;
-      opacity: 0; pointer-events: none;
-    }
-    .stamp.like { left: 18px; color: var(--like); border-color: var(--like); transform: rotate(-15deg); }
-    .stamp.nope { right: 18px; color: var(--accent); border-color: var(--accent); transform: rotate(15deg); }
-
-    .card-info { position: relative; z-index: 2; padding: 18px; background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); color: #fff; pointer-events: none; }
-    .card-info h3 { font-size: 1.4rem; }
-    .card-dist { font-size: 0.82rem; color: var(--gold); margin-top: 2px; font-weight: 600; }
-    .card-info p { font-size: 0.9rem; color: #e5e7eb; margin-top: 4px; }
-    .actions { display: flex; justify-content: center; align-items: center; gap: 20px; padding-top: 14px; }
-    .circle-btn { width: 56px; height: 56px; border-radius: 50%; border: none; font-size: 1.35rem; cursor: pointer; }
-    .btn-nope { background: #262933; color: var(--accent); }
-    .btn-super { width: 48px; height: 48px; background: rgba(56,189,248,0.18); color: var(--blue); border: 1px solid rgba(56,189,248,0.4); font-size: 1.2rem; }
-    .btn-like { background: var(--accent); color: #fff; }
-
-    /* List Match, Likes & Chat */
-    .match-item { display: flex; align-items: center; gap: 12px; background: var(--card-bg); padding: 12px; border-radius: 12px; margin-bottom: 10px; cursor: pointer; }
-    .match-item img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
-    .chat-box { flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-bottom: 10px; }
-    .msg { max-width: 78%; padding: 10px 14px; border-radius: 14px; font-size: 0.9rem; }
-    .msg.me { align-self: flex-end; background: var(--accent); color: #fff; }
-    .msg.them { align-self: flex-start; background: var(--card-bg); color: var(--text); }
-    .chat-input { display: flex; gap: 8px; padding-top: 8px; }
-    .chat-input input { flex: 1; padding: 10px 12px; border-radius: 10px; border: none; background: var(--card-bg); color: var(--text); }
-
-    /* Modal Pilihan Paket VIP */
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
-      display: none; align-items: flex-end; justify-content: center; z-index: 999; padding: 12px;
-    }
-    .modal-overlay.show { display: flex; }
-    .modal-sheet {
-      width: 100%; max-width: 420px; background: var(--card-bg);
-      border-radius: 20px; padding: 18px; border: 1px solid rgba(255,255,255,0.1);
-      display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; }
-    .modal-close { background: rgba(255,255,255,0.1); border: none; color: var(--text); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
-    .pkg-list { display: flex; flex-direction: column; gap: 10px; }
-    .pkg-card {
-      padding: 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.03); cursor: pointer; display: flex; flex-direction: column; gap: 6px;
-    }
-    .pkg-card.selected { border-color: var(--gold); background: rgba(250,204,21,0.08); }
-    .pkg-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .pkg-title { font-weight: 700; font-size: 0.96rem; }
-    .pkg-perks { font-size: 0.78rem; color: #d1d5db; line-height: 1.45; }
-    .pkg-price-wrap { text-align: right; white-space: nowrap; }
-    .pkg-price { font-weight: 800; font-size: 0.96rem; color: var(--gold); }
-    .pkg-stars { font-size: 0.75rem; color: #93c5fd; font-weight: 700; margin-top: 2px; }
-    .pkg-badge { display: inline-block; font-size: 0.63rem; font-weight: 800; background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 6px; margin-left: 5px; }
-
-    /* Modal Pop-up IT'S A MATCH! */
-    .match-overlay {
-      position: fixed; inset: 0;
-      background: radial-gradient(circle at center, rgba(255,71,87,0.32), rgba(15,17,21,0.96) 70%);
-      backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center;
-      z-index: 1000; padding: 20px; text-align: center;
-    }
-    .match-overlay.show { display: flex; animation: fadeIn 0.25s ease; }
-    .match-card {
-      width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 14px;
-    }
-    .match-title {
-      font-size: 2.2rem; font-weight: 900; font-style: italic;
-      background: linear-gradient(90deg, #ff6b81, #facc15);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      letter-spacing: 1px;
-    }
-    .match-sub { font-size: 0.95rem; color: #e5e7eb; line-height: 1.4; }
-    .match-avatars {
-      display: flex; align-items: center; justify-content: center;
-      position: relative; margin: 12px 0;
-    }
-    .match-avatars img {
-      width: 118px; height: 118px; border-radius: 50%; object-fit: cover;
-      border: 4px solid #fff; box-shadow: 0 12px 30px rgba(0,0,0,0.55);
-    }
-    .match-avatars img.me-av { transform: rotate(-8deg) translateX(12px); z-index: 1; }
-    .match-avatars img.them-av { transform: rotate(8deg) translateX(-12px); z-index: 2; }
-    .match-heart {
-      position: absolute; z-index: 3; font-size: 1.9rem;
-      background: var(--accent); width: 46px; height: 46px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      border: 3px solid #fff; box-shadow: 0 6px 16px rgba(255,71,87,0.6);
-      animation: pulseHeart 0.9s infinite alternate;
-    }
-    @keyframes fadeIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
-    @keyframes pulseHeart { from { transform: scale(1); } to { transform: scale(1.16); } }
-
-    /* === TOMBOL NGINTIP (QUEST) === */
-    .peek-btn {
-      position: fixed;
-      right: 0;
-      bottom: 110px;
+    .topbar {
       display: flex;
+      gap: 8px;
       align-items: center;
-      gap: 10px;
-      padding: 12px 18px 12px 14px;
-      background: linear-gradient(135deg, #ff4da6, #9333ea);
+      padding: 12px 14px;
+      background: #121621;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      font-size: 12px;
+    }
+    .main {
+      padding: 24px 16px 96px;
+      text-align: center;
+    }
+    .quest-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 18px;
       color: #fff;
-      border: none;
-      border-radius: 999px 0 0 999px;
-      box-shadow: -4px 6px 20px rgba(255, 77, 166, 0.45);
-      cursor: pointer;
       font-weight: 700;
-      font-size: 14px;
-      z-index: 900;
-      transform: translateX(0);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, #f97316, #a855f7);
+      cursor: pointer;
     }
-    .peek-btn .icon { font-size: 20px; line-height: 1; flex-shrink: 0; }
-    .peek-btn.peeking {
-      transform: translateX(calc(100% - 46px));
-      animation: peekWiggle 2.8s ease-in-out infinite;
-    }
-    @keyframes peekWiggle {
-      0%, 70%, 100% { transform: translateX(calc(100% - 46px)); }
-      78% { transform: translateX(calc(100% - 58px)); }
-      86% { transform: translateX(calc(100% - 48px)); }
-      92% { transform: translateX(calc(100% - 54px)); }
-    }
-
-    /* === MODAL QUEST (SLIDE UP) === */
-    .quest-overlay {
+    .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(8, 5, 15, 0.72);
-      backdrop-filter: blur(4px);
-      display: flex;
+      background: rgba(0,0,0,.6);
+      display: none;
       align-items: flex-end;
-      justify-content: center;
-      z-index: 1001;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
+      z-index: 50;
     }
-    .quest-overlay.open { opacity: 1; pointer-events: auto; }
-    .quest-sheet {
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
       width: 100%;
-      max-width: 440px;
-      background: linear-gradient(180deg, #211536, #140d21);
-      border: 1px solid #442c6e;
-      border-bottom: none;
+      background: var(--panel);
       border-radius: 24px 24px 0 0;
-      padding: 18px 18px 26px;
-      text-align: left;
-      transform: translateY(100%);
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      max-height: 82vh;
-      overflow-y: auto;
+      padding: 18px 16px 28px;
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .quest-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .quest-title { font-weight: 700; font-size: 15px; }
+    .quest-sub { color: #facc15; font-size: 13px; margin-top: 2px; }
+    .quest-status { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
       color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .quest-overlay.open .quest-sheet { transform: translateY(0); }
-    .quest-handle { width: 42px; height: 4px; background: #4b3575; border-radius: 999px; margin: 0 auto 14px; }
-    .quest-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .quest-title { font-size: 18px; font-weight: 800; color: #facc15; }
-    .quest-close { background: #2b1d45; border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-    .quest-list { display: flex; flex-direction: column; gap: 10px; }
-    .quest-item {
-      background: #140d21; border: 1px solid #301f4d; border-radius: 16px;
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .close-btn {
+      border: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
     }
-    .q-left { display: flex; align-items: center; gap: 12px; flex: 1; }
-    .q-icon {
-      width: 40px; height: 40px; border-radius: 12px; background: #26183f;
-      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
-    }
-    .q-name { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 2px; }
-    .q-reward { font-size: 12px; color: #facc15; font-weight: 600; }
-    .q-prog { font-size: 11px; color: #a794cc; margin-top: 2px; }
-    .q-btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-    .q-btn:active { transform: scale(0.95); }
-    .q-btn.go { background: linear-gradient(135deg, #ff4da6, #9333ea); color: #fff; }
-    .q-btn.claim { background: linear-gradient(135deg, #facc15, #f59e0b); color: #140d21; }
-    .q-btn.done { background: #1f2e28; color: #4ade80; cursor: default; }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <strong>StageUp69</strong>
+    <span class="badge" id="super-likes-badge">Super Likes: 0</span>
+  </header>
 
-<header>
-  <div class="brand">🔥 StageUp69</div>
-  <button class="lang-btn" id="langToggle" onclick="toggleLang()">🇮🇩 ID</button>
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="discover" id="tabDiscover" onclick="switchTab('discover')">Cari</button>
-    <button class="tab-btn" data-tab="likes" id="tabLikes" onclick="switchTab('likes')">Likes</button>
-    <button class="tab-btn" data-tab="matches" id="tabMatches" onclick="switchTab('matches')">Match</button>
-    <button class="tab-btn" data-tab="profile" id="tabProfile" onclick="switchTab('profile')">Profil</button>
-  </div>
-</header>
+  <main class="main">
+    <p id="empty-state">No more new profiles. Invite friends to open this bot!</p>
+  </main>
 
-<!-- View: Profil -->
-<div class="view" id="view-profile">
-  <div class="profile-card" id="profileViewMode">
-    <img id="pvPhoto" class="avatar-preview" src="https://placehold.co/300x300/1a1d24/fff?text=Foto" alt="Foto Profil">
-    <div id="pvBadge"></div>
-    <h2 id="pvName">Nama Kamu</h2>
-    <div class="profile-meta" id="pvMeta">Laki-laki • 20 th</div>
-    <div class="profile-meta" id="pvLoc">📍 Belum ada lokasi</div>
-    <div class="profile-bio" id="pvBio">Belum ada bio.</div>
-    <div class="pv-gallery" id="pvGallery"></div>
-    <div class="profile-meta" id="pvSuperLike" style="color:var(--blue);font-weight:600;"></div>
-    <div class="profile-meta" id="pvId" style="font-size:0.75rem;">ID: -</div>
-    <button class="btn-primary" id="btnEditProfile" style="margin-top:8px;" onclick="toggleEditProfile(true)">✏️ Edit Profil & Foto</button>
-    <button class="btn-secondary" id="btnUpdateGps" onclick="updateGPS(true)">📍 Perbarui Lokasi GPS</button>
-    <button class="btn-secondary" id="pvUpgradeBtn" onclick="openVipModal()">👑 Upgrade ke VIP</button>
-  </div>
+  <button class="quest-fab" type="button" onclick="openQuestDrawer()">Quest</button>
 
-  <div class="form-box" id="profileEditMode" style="display:none;">
-    <h2 id="editTitle" style="text-align:center;">Edit Profil</h2>
-    <div id="editPhotoHint" style="font-size:0.8rem;color:var(--hint);text-align:center;">Foto Profil (maks. 6 foto, foto pertama jadi foto utama)</div>
-    <div class="photo-grid" id="editPhotoGrid"></div>
-    <input type="file" id="pPhotoFile" accept="image/*" multiple style="display:none;" onchange="handleAddPhotos(event)">
-
-    <input type="text" id="pName" placeholder="Nama Panggilan">
-    <select id="pGender">
-      <option value="male" id="optMale">Laki-laki (Male)</option>
-      <option value="female" id="optFemale">Perempuan (Female)</option>
-    </select>
-    <input type="number" id="pAge" placeholder="Umur (contoh: 22)">
-    <input type="text" id="pCity" placeholder="Kota (contoh: Palembang)">
-    <textarea id="pBio" rows="3" placeholder="Bio singkat kamu..."></textarea>
-    <button class="btn-primary" id="btnSave" onclick="saveProfile()">Simpan Perubahan</button>
-    <button class="btn-secondary" id="btnCancelEdit" onclick="toggleEditProfile(false)">Batal</button>
-  </div>
-</div>
-
-<!-- View: Swipe / Cari Match -->
-<div class="view active" id="view-discover">
-  <div class="limit-badge" id="limitBadge">Memuat kuota...</div>
-  <div class="card-wrap" id="cardWrap">Memuat profil...</div>
-  <div class="actions">
-    <button class="circle-btn btn-nope" onclick="animateAndSwipe('pass')">✕</button>
-    <button class="circle-btn btn-super" title="Super Like" onclick="animateAndSwipe('superlike')">⭐</button>
-    <button class="circle-btn btn-like" onclick="animateAndSwipe('like')">❤</button>
-  </div>
-</div>
-
-<!-- View: Likes -->
-<div class="view" id="view-likes">
-  <div id="likesList">Memuat likes...</div>
-</div>
-
-<!-- View: Matches -->
-<div class="view" id="view-matches">
-  <div id="matchesList">Memuat match...</div>
-</div>
-
-<!-- View: Chat Room -->
-<div class="view" id="view-chat">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-    <button class="tab-btn" id="btnChatBack" onclick="switchTab('matches')">← Kembali</button>
-    <strong id="chatWith">Chat</strong>
-  </div>
-  <div class="chat-box" id="chatBox"></div>
-  <div class="chat-input">
-    <input type="text" id="msgInput" placeholder="Tulis pesan...">
-    <button class="btn-primary" id="btnSendMsg" style="width:auto;padding:0 18px;" onclick="sendMessage()">Kirim</button>
-  </div>
-</div>
-
-<!-- Modal Pop-up IT'S A MATCH! -->
-<div class="match-overlay" id="matchModal">
-  <div class="match-card">
-    <div class="match-title" id="matchTitle">It's a Match!</div>
-    <div class="match-sub" id="matchSub">Kamu dan pasanganmu saling menyukai!</div>
-    <div class="match-avatars">
-      <img id="matchMyPhoto" class="me-av" src="" alt="Foto Kamu">
-      <div class="match-heart">❤</div>
-      <img id="matchThemPhoto" class="them-av" src="" alt="Foto Pasangan">
-    </div>
-    <button class="btn-primary" id="btnSendMsgNow" onclick="goToMatchedChat()">💬 Kirim Pesan Sekarang</button>
-    <button class="btn-secondary" id="btnKeepSwiping" onclick="closeMatchModal()">Lanjut Swipe</button>
-  </div>
-</div>
-
-<!-- Modal Pilihan Paket VIP -->
-<div class="modal-overlay" id="vipModal">
-  <div class="modal-sheet">
-    <div class="modal-header">
-      <h3 id="vipModalTitle">👑 Pilih Paket StageUp69 VIP</h3>
-      <button class="modal-close" onclick="closeVipModal()">✕</button>
-    </div>
-    <div class="pkg-list">
-      <div class="pkg-card" data-pkg="basic" data-name="7 Hari (Basic)" data-price="Rp 10.000" data-stars="45" onclick="selectPkg(this)">
-        <div class="pkg-top">
-          <div class="pkg-title" id="pkgBasicTitle">7 Hari (Basic)</div>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price">Rp 10.000</div>
-            <div class="pkg-stars">⭐ 45 Stars</div>
-          </div>
-        </div>
-        <div class="pkg-perks" id="pkgBasicPerks">✓ Unlimited Like<br>✓ Badge VIP 👑</div>
+  <div class="drawer-backdrop" id="quest-drawer" onclick="handleBackdropClick(event)">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong>Quests &amp; Free Rewards</strong>
+        <button class="close-btn" type="button" onclick="closeQuestDrawer()">✕</button>
       </div>
 
-      <div class="pkg-card selected" data-pkg="populer" data-name="30 Hari (Populer)" data-price="Rp 25.000" data-stars="110" onclick="selectPkg(this)">
-        <div class="pkg-top">
-          <div class="pkg-title" id="pkgPopulerTitle">30 Hari (Populer) <span class="pkg-badge">POPULER</span></div>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price">Rp 25.000</div>
-            <div class="pkg-stars">⭐ 110 Stars</div>
-          </div>
+      <div class="quest-card" id="quest-adsgram-superlikes">
+        <div>
+          <div class="quest-title">Watch Ad Quest</div>
+          <div class="quest-sub">+3 Free Super Likes</div>
+          <div class="quest-status" id="adsgram-quest-status">Available today</div>
         </div>
-        <div class="pkg-perks" id="pkgPopulerPerks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 8x ⭐<br>✓ Lihat Siapa yang Like Kamu</div>
+        <button class="btn" id="btn-adsgram-quest" type="button" onclick="claimAdsgramSuperLikes()">
+          Watch
+        </button>
       </div>
 
-      <div class="pkg-card" data-pkg="sultan" data-name="30 Hari (Sultan)" data-price="Rp 60.000" data-stars="250" onclick="selectPkg(this)">
-        <div class="pkg-top">
-          <div class="pkg-title" id="pkgSultanTitle">30 Hari (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span></div>
-          <div class="pkg-price-wrap">
-            <div class="pkg-price">Rp 60.000</div>
-            <div class="pkg-stars">⭐ 250 Stars</div>
-          </div>
+      <div class="quest-card">
+        <div>
+          <div class="quest-title">Invite 2 Friends</div>
+          <div class="quest-sub">+3 Free Super Likes</div>
+          <div class="quest-status">Progress: 0/2 friends</div>
         </div>
-        <div class="pkg-perks" id="pkgSultanPerks">✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 15x ⭐<br>✓ Lihat Siapa yang Like Kamu<br>✓ <b>Profile Boost</b> (tetap muncul acak walau sudah di-unlike)</div>
+        <button class="btn" type="button" onclick="inviteFriends()">Go</button>
+      </div>
+
+      <div class="quest-card">
+        <div>
+          <div class="quest-title">Upgrade to VIP</div>
+          <div class="quest-sub">Unlimited Likes &amp; Super Likes</div>
+          <div class="quest-status">VIP Active</div>
+        </div>
+        <button class="btn" type="button" onclick="openVip()">Go</button>
       </div>
     </div>
-    <button class="btn-primary" id="btnCheckout" onclick="proceedPayment()">Lanjut Bayar — Rp 25.000 / ⭐ 110</button>
   </div>
-</div>
 
-<!-- Tombol Melayang "Ngintip" untuk Quest -->
-<button class="peek-btn" id="peekBtn" onclick="openQuests()">
-  <span class="icon">🎁</span>
-  <span class="label" id="peekLabel">Quest</span>
-</button>
+  <script>
+    const ADSGRAM_BLOCK_ID = "68048";
+    const SUPABASE_CLAIM_URL = "https://<YOUR_PROJECT_REF>.supabase.co/functions/v1/adsgram-reward";
+    const tg = window.Telegram?.WebApp;
 
-<!-- Modal Quest & Hadiah Gratis -->
-<div class="quest-overlay" id="questOverlay" onclick="if(event.target===this) closeQuests()">
-  <div class="quest-sheet">
-    <div class="quest-handle"></div>
-    <div class="quest-header">
-      <div class="quest-title" id="questModalTitle">🎯 Quest & Hadiah Gratis</div>
-      <button class="quest-close" onclick="closeQuests()">✕</button>
-    </div>
-    <div class="quest-list" id="questList"></div>
-  </div>
-</div>
-
-<script>
-  const SUPABASE_URL = "https://xaqrrjjrvcovlzffnsjf.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_XStaIjdgD1fUwVQtlhMR1g_2T99o8rq";
-  const BOT_USERNAME = "StageUp69_Bot";
-  const FREE_LIKE_LIMIT = 20;
-  const RESET_HOURS = 8;
-  const MAX_PHOTOS = 6;
-
-  const I18N = {
-    id: {
-      langBtn: "🇮🇩 ID",
-      tabDiscover: "Cari",
-      tabLikes: "Likes",
-      tabMatches: "Match",
-      tabProfile: "Profil",
-      editProfile: "✏️ Edit Profil & Foto",
-      updateGps: "📍 Perbarui Lokasi GPS",
-      upgradeVip: "👑 Upgrade ke VIP",
-      upgradeVipMore: "👑 Upgrade Paket VIP",
-      editTitle: "Edit Profil",
-      editPhotoHint: "Foto Profil (maks. 6 foto, foto pertama jadi foto utama)",
-      mainBadge: "UTAMA",
-      phName: "Nama Panggilan",
-      optMale: "Laki-laki (Male)",
-      optFemale: "Perempuan (Female)",
-      phAge: "Umur (contoh: 22)",
-      phCity: "Kota (contoh: Palembang)",
-      phBio: "Bio singkat kamu...",
-      saveChanges: "Simpan Perubahan",
-      savingPhotos: "Menyimpan foto...",
-      cancel: "Batal",
-      likeLeft: (n, max, h) => `Sisa Like: ${n} / ${max} (reset tiap ${h} jam)`,
-      likeEmpty: (max, t) => `Kuota Like habis (0/${max}) • Reset dalam ${t}`,
-      vipUnlimited: (s) => `👑 VIP — Unlimited Like${s}`,
-      noProfile: "Belum ada profil baru lagi.<br>Ajak teman buka bot ini!",
-      matchTitle: "It's a Match!",
-      matchSub: (name) => `Kamu dan ${name} saling menyukai!`,
-      sendMsgNow: "💬 Kirim Pesan Sekarang",
-      keepSwiping: "Lanjut Swipe",
-      chatPlaceholder: "Tulis pesan...",
-      send: "Kirim",
-      back: "← Kembali",
-      chooseVip: "👑 Pilih Paket StageUp69 VIP",
-      pkgBasicTitle: "7 Hari (Basic)",
-      pkgBasicPerks: "✓ Unlimited Like<br>✓ Badge VIP 👑",
-      pkgPopulerTitle: '30 Hari (Populer) <span class="pkg-badge">POPULER</span>',
-      pkgPopulerPerks: "✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 8x ⭐<br>✓ Lihat Siapa yang Like Kamu",
-      pkgSultanTitle: '30 Hari (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span>',
-      pkgSultanPerks: "✓ Unlimited Like + Badge VIP 👑<br>✓ Super Like 15x ⭐<br>✓ Lihat Siapa yang Like Kamu<br>✓ <b>Profile Boost</b> (tetap muncul acak walau sudah di-unlike)",
-      payNow: (p, s) => `Lanjut Bayar — ${p} / ⭐ ${s}`,
-      male: "Laki-laki",
-      female: "Perempuan",
-      ageUnit: "th",
-      noBio: "Belum ada bio.",
-      noLoc: "Belum ada lokasi",
-      gpsActive: "GPS Aktif",
-      superLikeLeft: (n) => `⭐ Sisa Super Like: ${n}x`,
-      kmAway: (km) => (km < 1 ? "< 1 km dari kamu" : `${Math.round(km)} km dari kamu`),
-      whoLikesTitle: "Lihat Siapa yang Like Kamu",
-      whoLikesDesc: "Fitur ini tersedia di paket <b>30 Hari (Populer)</b> dan <b>30 Hari (Sultan)</b>.",
-      seeVipPlans: "Lihat Pilihan Paket VIP",
-      noLikesYet: "Belum ada yang nge-like kamu.",
-      sentSuperLike: "Mengirim Super Like!",
-      likedYou: "Menyukai kamu",
-      tapToMatch: "Ketuk untuk Match!",
-      noMatchesYet: "Belum ada match.",
-      tapToChat: "Ketuk untuk chat",
-      alertNoGps: "HP/browser kamu tidak mendukung GPS.",
-      alertGpsOk: "Lokasi GPS berhasil diperbarui!",
-      alertGpsFail: "Izin lokasi ditolak. Pastikan GPS dan izin lokasi Telegram aktif.",
-      alertNameReq: "Nama wajib diisi!",
-      alertProfileSaved: "Profil berhasil diperbarui!",
-      alertSuperEmpty: "Kuota Super Like kamu habis! Upgrade ke paket Populer (8x) atau Sultan (15x).",
-      alertSuperSent: (name) => `⭐ Kamu mengirim Super Like ke ${name}!`,
-      questTitle: "🎯 Quest & Hadiah Gratis",
-      questBtnGo: "Kerjakan",
-      questInviteTitle: "Undang 2 Teman",
-      questInviteReward: "+3 Super Like Gratis",
-      questInviteProg: (cur, total) => `Progres: ${cur}/2 teman • Total: ${total}`,
-      questInviteText: "Tahun baru sebentar lagi, yuk cari pasangan di StageUp69! Langsung klik:",
-      questVipTitle: "Dukung / Upgrade VIP",
-      questVipReward: "Unlimited Like & Super Like"
-    },
-    en: {
-      langBtn: "🇬🇧 EN",
-      tabDiscover: "Discover",
-      tabLikes: "Likes",
-      tabMatches: "Match",
-      tabProfile: "Profile",
-      editProfile: "✏️ Edit Profile & Photos",
-      updateGps: "📍 Update GPS Location",
-      upgradeVip: "👑 Upgrade to VIP",
-      upgradeVipMore: "👑 Upgrade VIP Plan",
-      editTitle: "Edit Profile",
-      editPhotoHint: "Profile Photos (max 6 photos, first photo is main)",
-      mainBadge: "MAIN",
-      phName: "Nickname",
-      optMale: "Male",
-      optFemale: "Female",
-      phAge: "Age (e.g. 22)",
-      phCity: "City (e.g. Palembang)",
-      phBio: "Short bio about you...",
-      saveChanges: "Save Changes",
-      savingPhotos: "Saving photos...",
-      cancel: "Cancel",
-      likeLeft: (n, max, h) => `Likes left: ${n} / ${max} (resets every ${h}h)`,
-      likeEmpty: (max, t) => `Out of likes (0/${max}) • Resets in ${t}`,
-      vipUnlimited: (s) => `👑 VIP — Unlimited Likes${s}`,
-      noProfile: "No more new profiles.<br>Invite friends to open this bot!",
-      matchTitle: "It's a Match!",
-      matchSub: (name) => `You and ${name} liked each other!`,
-      sendMsgNow: "💬 Send Message Now",
-      keepSwiping: "Keep Swiping",
-      chatPlaceholder: "Write a message...",
-      send: "Send",
-      back: "← Back",
-      chooseVip: "👑 Choose StageUp69 VIP Plan",
-      pkgBasicTitle: "7 Days (Basic)",
-      pkgBasicPerks: "✓ Unlimited Likes<br>✓ VIP Badge 👑",
-      pkgPopulerTitle: '30 Days (Popular) <span class="pkg-badge">POPULAR</span>',
-      pkgPopulerPerks: "✓ Unlimited Likes + VIP Badge 👑<br>✓ 8x Super Likes ⭐<br>✓ See Who Likes You",
-      pkgSultanTitle: '30 Days (Sultan) <span class="pkg-badge" style="background:var(--gold);color:#0f1115;">SULTAN</span>',
-      pkgSultanPerks: "✓ Unlimited Likes + VIP Badge 👑<br>✓ 15x Super Likes ⭐<br>✓ See Who Likes You<br>✓ <b>Profile Boost</b> (still appears randomly even if passed)",
-      payNow: (p, s) => `Proceed to Pay — ${p} / ⭐ ${s}`,
-      male: "Male",
-      female: "Female",
-      ageUnit: "y/o",
-      noBio: "No bio yet.",
-      noLoc: "No location set",
-      gpsActive: "GPS Active",
-      superLikeLeft: (n) => `⭐ Super Likes left: ${n}x`,
-      kmAway: (km) => (km < 1 ? "< 1 km away" : `${Math.round(km)} km away`),
-      whoLikesTitle: "See Who Likes You",
-      whoLikesDesc: "This feature is available on <b>30 Days (Popular)</b> and <b>30 Days (Sultan)</b>.",
-      seeVipPlans: "View VIP Plans",
-      noLikesYet: "No one has liked you yet.",
-      sentSuperLike: "Sent a Super Like!",
-      likedYou: "Liked you",
-      tapToMatch: "Tap to Match!",
-      noMatchesYet: "No matches yet.",
-      tapToChat: "Tap to chat",
-      alertNoGps: "Your device/browser does not support GPS.",
-      alertGpsOk: "GPS location updated successfully!",
-      alertGpsFail: "Location permission denied. Make sure GPS and Telegram location access are enabled.",
-      alertNameReq: "Name is required!",
-      alertProfileSaved: "Profile updated successfully!",
-      alertSuperEmpty: "You are out of Super Likes! Upgrade to Popular (8x) or Sultan (15x).",
-      alertSuperSent: (name) => `⭐ You sent a Super Like to ${name}!`,
-      questTitle: "🎯 Quests & Free Rewards",
-      questBtnGo: "Go",
-      questInviteTitle: "Invite 2 Friends",
-      questInviteReward: "+3 Free Super Likes",
-      questInviteProg: (cur, total) => `Progress: ${cur}/2 friends • Total: ${total}`,
-      questInviteText: "New Year is coming soon, find your match on StageUp69! Tap here:",
-      questVipTitle: "Upgrade to VIP",
-      questVipReward: "Unlimited Likes & Super Likes"
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
-  };
 
-  let currentLang = localStorage.getItem("stageup69_lang") || "id";
-
-  function t(key, ...args) {
-    const val = I18N[currentLang]?.[key] ?? I18N.id[key];
-    return typeof val === "function" ? val(...args) : val;
-  }
-
-  function applyLanguage() {
-    document.getElementById("langToggle").textContent = t("langBtn");
-    document.getElementById("tabDiscover").textContent = t("tabDiscover");
-    document.getElementById("tabLikes").textContent = t("tabLikes");
-    document.getElementById("tabMatches").textContent = t("tabMatches");
-    document.getElementById("tabProfile").textContent = t("tabProfile");
-
-    document.getElementById("btnEditProfile").textContent = t("editProfile");
-    document.getElementById("btnUpdateGps").textContent = t("updateGps");
-    document.getElementById("editTitle").textContent = t("editTitle");
-    document.getElementById("editPhotoHint").textContent = t("editPhotoHint");
-    document.getElementById("pName").placeholder = t("phName");
-    document.getElementById("optMale").textContent = t("optMale");
-    document.getElementById("optFemale").textContent = t("optFemale");
-    document.getElementById("pAge").placeholder = t("phAge");
-    document.getElementById("pCity").placeholder = t("phCity");
-    document.getElementById("pBio").placeholder = t("phBio");
-    document.getElementById("btnSave").textContent = t("saveChanges");
-    document.getElementById("btnCancelEdit").textContent = t("cancel");
-
-    document.getElementById("btnChatBack").textContent = t("back");
-    document.getElementById("msgInput").placeholder = t("chatPlaceholder");
-    document.getElementById("btnSendMsg").textContent = t("send");
-
-    document.getElementById("matchTitle").textContent = t("matchTitle");
-    document.getElementById("btnSendMsgNow").textContent = t("sendMsgNow");
-    document.getElementById("btnKeepSwiping").textContent = t("keepSwiping");
-
-    document.getElementById("vipModalTitle").textContent = t("chooseVip");
-    document.getElementById("pkgBasicTitle").innerHTML = t("pkgBasicTitle");
-    document.getElementById("pkgBasicPerks").innerHTML = t("pkgBasicPerks");
-    document.getElementById("pkgPopulerTitle").innerHTML = t("pkgPopulerTitle");
-    document.getElementById("pkgPopulerPerks").innerHTML = t("pkgPopulerPerks");
-    document.getElementById("pkgSultanTitle").innerHTML = t("pkgSultanTitle");
-    document.getElementById("pkgSultanPerks").innerHTML = t("pkgSultanPerks");
-    document.getElementById("btnCheckout").textContent = t("payNow", selectedPkg.price, selectedPkg.stars);
-    document.getElementById("questModalTitle").textContent = t("questTitle");
-
-    if (hasProfile) {
-      renderProfileView();
-      refreshLikeQuota();
-      renderCard();
-      renderEditPhotoGrid();
+    function openQuestDrawer() {
+      document.getElementById("quest-drawer").classList.add("open");
     }
-    if (document.getElementById("questOverlay").classList.contains("open")) {
-      renderQuests();
+    function closeQuestDrawer() {
+      document.getElementById("quest-drawer").classList.remove("open");
     }
-    const activeView = document.querySelector(".view.active")?.id;
-    if (activeView === "view-likes") loadLikes();
-    if (activeView === "view-matches") loadMatches();
-  }
-
-  function toggleLang() {
-    currentLang = currentLang === "id" ? "en" : "id";
-    localStorage.setItem("stageup69_lang", currentLang);
-    applyLanguage();
-  }
-
-  const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
-
-  const tgUser = tg?.initDataUnsafe?.user;
-  const MY_ID = tgUser?.id || 9990001;
-  const MY_USERNAME = tgUser?.username || '';
-
-  let deck = [];
-  let activePhotoIdx = 0;
-  let activeMatchId = null;
-  let lastMatchedData = null;
-  let currentPhotoUrl = 'https://placehold.co/600x800/1a1d24/fff?text=StageUp69';
-  let editPhotos = [];
-  let myGender = 'male';
-  let isMePremium = false;
-  let myVipTier = 'free';
-  let mySuperLikes = 0;
-  let hasProfile = false;
-  let likesUsedInWindow = 0;
-  let myProfile = null;
-  let myLat = null;
-  let myLng = null;
-  let isAnimating = false;
-
-  let selectedPkg = { id: 'populer', name: '30 Hari (Populer)', price: 'Rp 25.000', stars: 110 };
-
-  function canSeeLikes() {
-    return myVipTier === 'populer' || myVipTier === 'sultan';
-  }
-
-  function openVipModal() { document.getElementById('vipModal').classList.add('show'); }
-  function closeVipModal() { document.getElementById('vipModal').classList.remove('show'); }
-
-  function showMatchModal(targetUser, matchId) {
-    lastMatchedData = { matchId, name: targetUser.name };
-    const myPhotos = myProfile ? getUserPhotos(myProfile) : [currentPhotoUrl];
-    const themPhotos = getUserPhotos(targetUser);
-    document.getElementById('matchMyPhoto').src = myPhotos[0];
-    document.getElementById('matchThemPhoto').src = themPhotos[0];
-    document.getElementById('matchSub').textContent = t("matchSub", targetUser.name);
-    document.getElementById('matchModal').classList.add('show');
-  }
-
-  function closeMatchModal() {
-    document.getElementById('matchModal').classList.remove('show');
-  }
-
-  function goToMatchedChat() {
-    closeMatchModal();
-    if (lastMatchedData && lastMatchedData.matchId) {
-      openChat(lastMatchedData.matchId, lastMatchedData.name);
-    } else {
-      switchTab('matches');
+    function handleBackdropClick(e) {
+      if (e.target.id === "quest-drawer") closeQuestDrawer();
     }
-  }
 
-  function selectPkg(el) {
-    document.querySelectorAll('.pkg-card').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-    selectedPkg = {
-      id: el.dataset.pkg,
-      name: el.dataset.name,
-      price: el.dataset.price,
-      stars: parseInt(el.dataset.stars, 10)
-    };
-    document.getElementById('btnCheckout').textContent = t("payNow", selectedPkg.price, selectedPkg.stars);
-  }
-
-  function proceedPayment() {
-    const startParam = `buy_${selectedPkg.id}_${currentLang}`;
-    const botUrl = `https://t.me/${BOT_USERNAME}?start=${startParam}`;
-
-    if (tg?.openTelegramLink) {
-      tg.openTelegramLink(botUrl);
-      tg.close();
-    } else {
-      window.open(botUrl, '_blank');
-    }
-  }
-
-  function getUserPhotos(u) {
-    if (Array.isArray(u.photos) && u.photos.length > 0) return u.photos;
-    if (u.photo_url) return [u.photo_url];
-    return [currentPhotoUrl];
-  }
-
-  function renderEditPhotoGrid() {
-    const grid = document.getElementById('editPhotoGrid');
-    let html = '';
-    for (let i = 0; i < MAX_PHOTOS; i++) {
-      const item = editPhotos[i];
-      if (item) {
-        const src = item.type === 'url' ? item.value : item.preview;
-        html += `
-          <div class="photo-slot">
-            <img src="${src}" alt="Foto ${i + 1}">
-            ${i === 0 ? `<span class="main-badge">${t("mainBadge")}</span>` : ''}
-            <button type="button" class="del-btn" onclick="removeEditPhoto(${i})">✕</button>
-          </div>`;
-      } else {
-        html += `
-          <div class="photo-slot" onclick="document.getElementById('pPhotoFile').click()">
-            <span class="add-icon">+</span>
-          </div>`;
+    async function runAdsgramRewarded() {
+      if (window.Adsgram?.init) {
+        const controller = window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID });
+        return await controller.show();
       }
-    }
-    grid.innerHTML = html;
-  }
-
-  function handleAddPhotos(event) {
-    const files = Array.from(event.target.files || []);
-    if (!files.length) return;
-    const remaining = MAX_PHOTOS - editPhotos.length;
-    files.slice(0, remaining).forEach(file => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        if (editPhotos.length < MAX_PHOTOS) {
-          editPhotos.push({ type: 'file', file, preview: e.target.result });
-          renderEditPhotoGrid();
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-    event.target.value = '';
-  }
-
-  function removeEditPhoto(index) {
-    editPhotos.splice(index, 1);
-    renderEditPhotoGrid();
-  }
-
-  function calcDistanceKm(lat1, lon1, lat2, lon2) {
-    if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-              Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-  }
-
-  function updateGPS(showAlert = false) {
-    if (!navigator.geolocation) {
-      if (showAlert) alert(t("alertNoGps"));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        myLat = pos.coords.latitude;
-        myLng = pos.coords.longitude;
-        if (hasProfile) {
-          await db.from('profiles').update({ lat: myLat, lng: myLng }).eq('id', MY_ID);
-          if (myProfile) { myProfile.lat = myLat; myProfile.lng = myLng; }
-          renderProfileView();
-          loadDeck();
-        }
-        if (showAlert) alert(t("alertGpsOk"));
-      },
-      () => {
-        if (showAlert) alert(t("alertGpsFail"));
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
-  }
-
-  function renderProfileView() {
-    if (!myProfile) return;
-    const photos = getUserPhotos(myProfile);
-    document.getElementById('pvPhoto').src = photos[0];
-    document.getElementById('pvGallery').innerHTML = photos.length > 1
-      ? photos.map(p => `<img src="${p}" alt="Galeri">`).join('')
-      : '';
-    document.getElementById('pvName').textContent = myProfile.name || '-';
-    const genderLabel = (myProfile.gender === 'female') ? t("female") : t("male");
-    document.getElementById('pvMeta').textContent = `${genderLabel} • ${myProfile.age || '-'} ${t("ageUnit")}`;
-    const locParts = [];
-    if (myProfile.city) locParts.push(myProfile.city);
-    if (myProfile.lat != null && myProfile.lng != null) locParts.push(t("gpsActive"));
-    document.getElementById('pvLoc').textContent = locParts.length ? `📍 ${locParts.join(' • ')}` : `📍 ${t("noLoc")}`;
-    document.getElementById('pvBio').textContent = myProfile.bio || t("noBio");
-    document.getElementById('pvId').textContent = `ID Telegram: ${MY_ID}`;
-    document.getElementById('pvSuperLike').textContent = mySuperLikes > 0 ? t("superLikeLeft", mySuperLikes) : '';
-    const tierLabel = { basic: 'VIP Basic', populer: 'VIP Populer', sultan: 'VIP Sultan' }[myVipTier] || 'Member VIP';
-    document.getElementById('pvBadge').innerHTML = isMePremium ? `<span class="vip-pill">👑 ${tierLabel}</span>` : '';
-    document.getElementById('pvUpgradeBtn').style.display = (myVipTier === 'sultan') ? 'none' : 'block';
-    document.getElementById('pvUpgradeBtn').textContent = isMePremium ? t("upgradeVipMore") : t("upgradeVip");
-  }
-
-  function toggleEditProfile(editing) {
-    if (!editing && !hasProfile) return;
-    document.getElementById('profileViewMode').style.display = editing ? 'none' : 'flex';
-    document.getElementById('profileEditMode').style.display = editing ? 'flex' : 'none';
-    document.getElementById('btnCancelEdit').style.display = hasProfile ? 'block' : 'none';
-    if (editing) {
-      if (myProfile) {
-        document.getElementById('pName').value = myProfile.name || '';
-        document.getElementById('pGender').value = myProfile.gender || 'male';
-        document.getElementById('pAge').value = myProfile.age || '';
-        document.getElementById('pCity').value = myProfile.city || '';
-        document.getElementById('pBio').value = myProfile.bio || '';
-        editPhotos = getUserPhotos(myProfile)
-          .filter(url => !url.includes('placehold.co'))
-          .map(url => ({ type: 'url', value: url }));
-      } else {
-        editPhotos = [];
+      if (typeof window.AdController === "function") {
+        const controller = window.AdController({ blockId: ADSGRAM_BLOCK_ID });
+        return await controller.show();
       }
-      renderEditPhotoGrid();
-    }
-  }
-
-  function formatRemainingTime(ms) {
-    const totalMin = Math.max(1, Math.ceil(ms / 60000));
-    const h = Math.floor(totalMin / 60);
-    const m = totalMin % 60;
-    return currentLang === 'en' ? `${h}h ${m}m` : `${h}j ${m}m`;
-  }
-
-  async function refreshLikeQuota() {
-    const badge = document.getElementById('limitBadge');
-    if (isMePremium) {
-      const superTxt = mySuperLikes > 0 ? ` • ⭐ ${mySuperLikes}` : '';
-      badge.className = 'limit-badge vip';
-      badge.textContent = t("vipUnlimited", superTxt);
-      return;
+      throw new Error("Adsgram SDK belum termuat. Tempel snippet Show code unit 68048.");
     }
 
-    const windowMs = RESET_HOURS * 60 * 60 * 1000;
-    const windowStartIso = new Date(Date.now() - windowMs).toISOString();
+    async function claimAdsgramSuperLikes() {
+      const btn = document.getElementById("btn-adsgram-quest");
+      const statusEl = document.getElementById("adsgram-quest-status");
+      btn.disabled = true;
+      statusEl.textContent = "Loading ad...";
 
-    const { data: recentLikes } = await db.from('swipes')
-      .select('created_at')
-      .eq('from_user_id', MY_ID)
-      .eq('action', 'like')
-      .gte('created_at', windowStartIso)
-      .order('created_at', { ascending: true });
+      try {
+        await runAdsgramRewarded();
 
-    const list = recentLikes || [];
-    likesUsedInWindow = list.length;
+        const res = await fetch(SUPABASE_CLAIM_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            initData: tg?.initData || "",
+            unit_id: ADSGRAM_BLOCK_ID,
+          }),
+        });
 
-    if (likesUsedInWindow >= FREE_LIKE_LIMIT) {
-      const oldestLikeMs = new Date(list[0].created_at).getTime();
-      const waitMs = Math.max(0, (oldestLikeMs + windowMs) - Date.now());
-      badge.className = 'limit-badge empty';
-      badge.textContent = t("likeEmpty", FREE_LIKE_LIMIT, formatRemainingTime(waitMs));
-    } else {
-      const sisa = FREE_LIKE_LIMIT - likesUsedInWindow;
-      badge.className = 'limit-badge';
-      badge.textContent = t("likeLeft", sisa, FREE_LIKE_LIMIT, RESET_HOURS);
-    }
-  }
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Gagal klaim hadiah");
+        }
 
-  async function init() {
-    applyLanguage();
-    const { data: me } = await db.from('profiles').select('*').eq('id', MY_ID).maybeSingle();
-    if (!me) {
-      hasProfile = false;
-      document.getElementById('pName').value = tgUser?.first_name || '';
-      toggleEditProfile(true);
-      switchTab('profile');
-      updateGPS(false);
-    } else {
-      hasProfile = true;
-      myProfile = me;
-      myGender = me.gender || 'male';
-      isMePremium = !!me.is_premium;
-      myVipTier = me.vip_tier || (me.is_premium ? 'basic' : 'free');
-      mySuperLikes = me.super_likes || 0;
-      myLat = me.lat ?? null;
-      myLng = me.lng ?? null;
-      if (me.photo_url) currentPhotoUrl = me.photo_url;
-      renderProfileView();
-      toggleEditProfile(false);
-      await refreshLikeQuota();
-      loadDeck();
-      updateGPS(false);
-    }
-    startQuestPeekTimer();
-  }
+        statusEl.textContent = "Claimed today (+3 Super Likes)";
+        btn.textContent = "Done";
 
-  function switchTab(tab) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => {
-      b.classList.toggle('active', b.dataset.tab === tab);
-    });
-    document.getElementById(`view-${tab}`).classList.add('active');
-    if (tab === 'discover') { refreshLikeQuota(); loadDeck(); }
-    if (tab === 'likes') loadLikes();
-    if (tab === 'matches') loadMatches();
-    if (tab === 'profile' && hasProfile) {
-      renderProfileView();
-      toggleEditProfile(false);
-    }
-  }
-
-  async function saveProfile() {
-    const name = document.getElementById('pName').value.trim();
-    const gender = document.getElementById('pGender').value;
-    const age = parseInt(document.getElementById('pAge').value) || 20;
-    const city = document.getElementById('pCity').value.trim();
-    const bio = document.getElementById('pBio').value.trim();
-    if (!name) return alert(t("alertNameReq"));
-
-    const btn = document.getElementById('btnSave');
-    btn.disabled = true;
-    btn.textContent = t("savingPhotos");
-
-    const finalPhotos = [];
-    for (let i = 0; i < editPhotos.length; i++) {
-      const item = editPhotos[i];
-      if (item.type === 'url') {
-        finalPhotos.push(item.value);
-      } else {
-        const ext = item.file.name.split('.').pop() || 'jpg';
-        const filePath = `${MY_ID}-${Date.now()}-${i}.${ext}`;
-        const { error: uploadError } = await db.storage
-          .from('avatars')
-          .upload(filePath, item.file, { upsert: true });
-
-        if (uploadError) {
+        const badge = document.getElementById("super-likes-badge");
+        const current = Number((badge.textContent.match(/\d+/) || [0])[0]);
+        badge.textContent = `Super Likes: ${current + 3}`;
+      } catch (err) {
+        const msg = String(err?.message || err);
+        if (msg.includes("already_claimed_today")) {
+          statusEl.textContent = "Claimed today";
+          btn.textContent = "Done";
+        } else {
           btn.disabled = false;
-          btn.textContent = t("saveChanges");
-          return alert('Upload error: ' + uploadError.message);
+          statusEl.textContent = "Available today";
+          tg?.showAlert ? tg.showAlert(msg) : alert(msg);
         }
-        const { data: urlData } = db.storage.from('avatars').getPublicUrl(filePath);
-        finalPhotos.push(urlData.publicUrl);
       }
     }
 
-    const coverUrl = finalPhotos[0] || currentPhotoUrl;
-    const updated = {
-      id: MY_ID, name, username: MY_USERNAME, gender, age, city, bio,
-      photo_url: coverUrl, photos: finalPhotos, lat: myLat, lng: myLng
-    };
-
-    const { error } = await db.from('profiles').upsert(updated);
-    btn.disabled = false;
-    btn.textContent = t("saveChanges");
-
-    if (error) return alert('Error: ' + error.message);
-
-    hasProfile = true;
-    myGender = gender;
-    currentPhotoUrl = coverUrl;
-    myProfile = { ...(myProfile || {}), ...updated };
-    renderProfileView();
-    toggleEditProfile(false);
-    alert(t("alertProfileSaved"));
-  }
-
-  async function loadDeck() {
-    const { data: swiped } = await db.from('swipes').select('to_user_id, action').eq('from_user_id', MY_ID);
-    const likedIds = (swiped || []).filter(s => s.action === 'like' || s.action === 'superlike').map(s => s.to_user_id);
-    const passedIds = (swiped || []).filter(s => s.action === 'pass').map(s => s.to_user_id);
-    const targetGender = myGender === 'male' ? 'female' : 'male';
-
-    const { data: users } = await db.from('profiles')
-      .select('*')
-      .eq('gender', targetGender)
-      .neq('id', MY_ID)
-      .limit(50);
-
-    const filtered = (users || []).filter(u => {
-      if (likedIds.includes(u.id)) return false;
-      if (passedIds.includes(u.id)) {
-        return u.vip_tier === 'sultan' && Math.random() < 0.5;
-      }
-      return true;
-    });
-
-    deck = filtered.map(u => ({
-      ...u,
-      distanceKm: calcDistanceKm(myLat, myLng, u.lat, u.lng)
-    })).sort((a, b) => {
-      if (a.distanceKm != null && b.distanceKm != null) return a.distanceKm - b.distanceKm;
-      if (a.distanceKm != null) return -1;
-      if (b.distanceKm != null) return 1;
-      return Math.random() - 0.5;
-    });
-
-    activePhotoIdx = 0;
-    renderCard();
-  }
-
-  function stepCardPhoto(dir) {
-    if (deck.length === 0) return;
-    const photos = getUserPhotos(deck[0]);
-    if (photos.length <= 1) return;
-    activePhotoIdx = (activePhotoIdx + dir + photos.length) % photos.length;
-    renderCard();
-  }
-
-  function attachCardGestures(card) {
-    let startX = 0;
-    let startY = 0;
-    let currentX = 0;
-    let dragging = false;
-    const likeStamp = card.querySelector('.stamp.like');
-    const nopeStamp = card.querySelector('.stamp.nope');
-
-    card.addEventListener('pointerdown', (e) => {
-      if (isAnimating) return;
-      dragging = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      currentX = 0;
-      card.style.transition = 'none';
-      card.setPointerCapture(e.pointerId);
-    });
-
-    card.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      currentX = e.clientX - startX;
-      const rotate = currentX * 0.06;
-      card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
-
-      const progress = Math.min(1, Math.abs(currentX) / 90);
-      if (currentX > 0) {
-        likeStamp.style.opacity = progress;
-        nopeStamp.style.opacity = 0;
-      } else {
-        nopeStamp.style.opacity = progress;
-        likeStamp.style.opacity = 0;
-      }
-    });
-
-    card.addEventListener('pointerup', (e) => {
-      if (!dragging) return;
-      dragging = false;
-      const movedX = Math.abs(e.clientX - startX);
-      const movedY = Math.abs(e.clientY - startY);
-
-      if (movedX < 10 && movedY < 10) {
-        card.style.transform = '';
-        likeStamp.style.opacity = 0;
-        nopeStamp.style.opacity = 0;
-        const rect = card.getBoundingClientRect();
-        const isRight = (e.clientX - rect.left) > rect.width / 2;
-        stepCardPhoto(isRight ? 1 : -1);
-        return;
-      }
-
-      if (currentX > 100) {
-        animateAndSwipe('like');
-      } else if (currentX < -100) {
-        animateAndSwipe('pass');
-      } else {
-        card.style.transition = 'transform 0.25s ease';
-        card.style.transform = '';
-        likeStamp.style.opacity = 0;
-        nopeStamp.style.opacity = 0;
-      }
-    });
-  }
-
-  async function animateAndSwipe(action) {
-    if (deck.length === 0 || isAnimating) return;
-
-    if (action === 'superlike' && mySuperLikes <= 0) {
-      alert(t("alertSuperEmpty"));
-      openVipModal();
-      return;
-    }
-
-    if (action === 'like' && !isMePremium) {
-      await refreshLikeQuota();
-      if (likesUsedInWindow >= FREE_LIKE_LIMIT) {
-        const card = document.getElementById('activeCard');
-        if (card) {
-          card.style.transition = 'transform 0.25s ease';
-          card.style.transform = '';
-        }
-        openVipModal();
-        return;
+    function inviteFriends() {
+      const link = "https://t.me/StageUp69_bot";
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}`);
       }
     }
 
-    const card = document.getElementById('activeCard');
-    if (!card) return;
-    isAnimating = true;
-    card.style.transition = 'transform 0.28s ease, opacity 0.28s ease';
-    if (action === 'like') {
-      card.querySelector('.stamp.like').style.opacity = 1;
-      card.style.transform = 'translateX(420px) rotate(18deg)';
-    } else if (action === 'pass') {
-      card.querySelector('.stamp.nope').style.opacity = 1;
-      card.style.transform = 'translateX(-420px) rotate(-18deg)';
-    } else {
-      card.style.transform = 'translateY(-420px) scale(0.95)';
+    function openVip() {
+      tg?.close?.();
     }
-    card.style.opacity = '0';
-
-    setTimeout(() => {
-      isAnimating = false;
-      handleSwipe(action);
-    }, 260);
-  }
-
-  function renderCard() {
-    const wrap = document.getElementById('cardWrap');
-    if (deck.length === 0) {
-      wrap.innerHTML = `<p style="color:var(--hint);text-align:center;">${t("noProfile")}</p>`;
-      return;
-    }
-    const u = deck[0];
-    const photos = getUserPhotos(u);
-    if (activePhotoIdx >= photos.length) activePhotoIdx = 0;
-
-    const barsHtml = photos.length > 1
-      ? `<div class="photo-bars">${photos.map((_, idx) => `<div class="photo-bar ${idx === activePhotoIdx ? 'active' : ''}"></div>`).join('')}</div>`
-      : '';
-
-    const badge = u.is_premium ? ' <span title="VIP Member">👑</span>' : '';
-    let distText = '';
-    if (u.distanceKm != null) {
-      const kmLabel = t("kmAway", u.distanceKm);
-      distText = `<div class="card-dist">📍 ${kmLabel}${u.city ? ' • ' + u.city : ''}</div>`;
-    } else if (u.city) {
-      distText = `<div class="card-dist">📍 ${u.city}</div>`;
-    }
-
-    wrap.innerHTML = `
-      <div class="card" id="activeCard">
-        ${barsHtml}
-        <div class="stamp like">LIKE</div>
-        <div class="stamp nope">NOPE</div>
-        <img src="${photos[activePhotoIdx]}" alt="${u.name}">
-        <div class="card-info">
-          <h3>${u.name}${badge}, ${u.age || ''}</h3>
-          ${distText}
-          <p>${u.bio || t("noBio")}</p>
-        </div>
-      </div>`;
-    attachCardGestures(document.getElementById('activeCard'));
-  }
-
-  async function ensureMatchRecord(targetId) {
-    const u1 = Math.min(MY_ID, targetId);
-    const u2 = Math.max(MY_ID, targetId);
-    await db.from('matches').upsert({ user_1: u1, user_2: u2 });
-    const { data: matchRow } = await db.from('matches')
-      .select('id').eq('user_1', u1).eq('user_2', u2).maybeSingle();
-    return matchRow?.id || null;
-  }
-
-  async function handleSwipe(action) {
-    if (deck.length === 0) return;
-
-    if (action === 'superlike') {
-      mySuperLikes = Math.max(0, mySuperLikes - 1);
-      await db.from('profiles').update({ super_likes: mySuperLikes }).eq('id', MY_ID);
-    }
-
-    const target = deck.shift();
-    activePhotoIdx = 0;
-    renderCard();
-
-    await db.from('swipes').insert({ from_user_id: MY_ID, to_user_id: target.id, action });
-
-    if (action === 'like' || action === 'superlike') {
-      await refreshLikeQuota();
-      const { data: mutual } = await db.from('swipes')
-        .select('*').eq('from_user_id', target.id).eq('to_user_id', MY_ID).in('action', ['like', 'superlike']).maybeSingle();
-      if (mutual) {
-        const matchId = await ensureMatchRecord(target.id);
-        showMatchModal(target, matchId);
-      } else if (action === 'superlike') {
-        alert(t("alertSuperSent", target.name));
-      }
-    }
-  }
-
-  async function loadLikes() {
-    const list = document.getElementById('likesList');
-    if (!canSeeLikes()) {
-      list.innerHTML = `
-        <div style="text-align:center; padding: 32px 16px; background: var(--card-bg); border-radius: 16px;">
-          <div style="font-size: 2.5rem; margin-bottom: 10px;">👑</div>
-          <h3 style="margin-bottom: 8px;">${t("whoLikesTitle")}</h3>
-          <p style="color: var(--hint); font-size: 0.9rem; margin-bottom: 18px;">
-            ${t("whoLikesDesc")}
-          </p>
-          <button class="btn-primary" onclick="openVipModal()">${t("seeVipPlans")}</button>
-        </div>`;
-      return;
-    }
-
-    const { data: incoming } = await db.from('swipes')
-      .select('from_user_id, action')
-      .eq('to_user_id', MY_ID)
-      .in('action', ['like', 'superlike']);
-
-    if (!incoming || incoming.length === 0) {
-      list.innerHTML = `<p style="color:var(--hint);text-align:center;padding:24px;">${t("noLikesYet")}</p>`;
-      return;
-    }
-
-    const likerIds = [...new Set(incoming.map(i => i.from_user_id))];
-    const { data: likers } = await db.from('profiles').select('*').in('id', likerIds);
-
-    list.innerHTML = (likers || []).map(u => {
-      const isSuper = incoming.some(i => i.from_user_id === u.id && i.action === 'superlike');
-      return `
-      <div class="match-item" onclick="likeBack(${u.id})">
-        <img src="${getUserPhotos(u)[0]}">
-        <div style="flex:1;">
-          <strong>${u.name} ${u.is_premium ? '👑' : ''} ${isSuper ? '⭐' : ''}</strong>
-          <div style="font-size:0.8rem;color:var(--hint);">${isSuper ? t("sentSuperLike") : t("likedYou")} • ${t("tapToMatch")}</div>
-        </div>
-        <span style="color:var(--accent);font-size:1.2rem;">❤</span>
-      </div>`;
-    }).join('');
-  }
-
-  async function likeBack(targetId) {
-    const { data: target } = await db.from('profiles').select('*').eq('id', targetId).single();
-    if (!target) return;
-    await db.from('swipes').insert({ from_user_id: MY_ID, to_user_id: targetId, action: 'like' });
-    const matchId = await ensureMatchRecord(targetId);
-    showMatchModal(target, matchId);
-  }
-
-  async function loadMatches() {
-    const list = document.getElementById('matchesList');
-    const { data: matches } = await db.from('matches').select('*').or(`user_1.eq.${MY_ID},user_2.eq.${MY_ID}`);
-    if (!matches || matches.length === 0) {
-      list.innerHTML = `<p style="color:var(--hint);text-align:center;">${t("noMatchesYet")}</p>`;
-      return;
-    }
-    let html = '';
-    for (const m of matches) {
-      const otherId = m.user_1 === MY_ID ? m.user_2 : m.user_1;
-      const { data: other } = await db.from('profiles').select('*').eq('id', otherId).single();
-      if (other) {
-        html += `<div class="match-item" onclick="openChat('${m.id}', '${other.name}')">
-          <img src="${getUserPhotos(other)[0]}">
-          <div><strong>${other.name} ${other.is_premium ? '👑' : ''}</strong><div style="font-size:0.8rem;color:var(--hint);">${t("tapToChat")}</div></div>
-        </div>`;
-      }
-    }
-    list.innerHTML = html;
-  }
-
-  async function openChat(matchId, name) {
-    activeMatchId = matchId;
-    document.getElementById('chatWith').textContent = name;
-    switchTab('chat');
-    loadMessages();
-  }
-
-  async function loadMessages() {
-    if (!activeMatchId) return;
-    const box = document.getElementById('chatBox');
-    const { data: msgs } = await db.from('messages').select('*').eq('match_id', activeMatchId).order('created_at', { ascending: true });
-    box.innerHTML = (msgs || []).map(m => `<div class="msg ${m.sender_id === MY_ID ? 'me' : 'them'}">${m.content}</div>`).join('');
-    box.scrollTop = box.scrollHeight;
-  }
-
-  async function sendMessage() {
-    const input = document.getElementById('msgInput');
-    const content = input.value.trim();
-    if (!content || !activeMatchId) return;
-    input.value = '';
-    await db.from('messages').insert({ match_id: activeMatchId, sender_id: MY_ID, content });
-    loadMessages();
-  }
-
-  /* === FITUR TOMBOL NGINTIP + QUEST & REFERRAL === */
-  const peekBtn = document.getElementById("peekBtn");
-  const questOverlay = document.getElementById("questOverlay");
-  const questListEl = document.getElementById("questList");
-  let questHideTimer = null;
-
-  function startQuestPeekTimer() {
-    clearTimeout(questHideTimer);
-    questHideTimer = setTimeout(() => {
-      if (!questOverlay.classList.contains("open")) {
-        peekBtn.classList.add("peeking");
-      }
-    }, 3000);
-  }
-
-  function openQuests() {
-    clearTimeout(questHideTimer);
-    peekBtn.classList.remove("peeking");
-    renderQuests();
-    questOverlay.classList.add("open");
-  }
-
-  function closeQuests() {
-    questOverlay.classList.remove("open");
-    startQuestPeekTimer();
-  }
-
-  function shareReferralToTelegram() {
-    const link = `https://t.me/${BOT_USERNAME}?start=ref_${MY_ID}`;
-    const text = t("questInviteText");
-    const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
-
-    if (tg?.openTelegramLink) {
-      tg.openTelegramLink(shareUrl);
-    } else {
-      window.open(shareUrl, "_blank");
-    }
-  }
-
-  function renderQuests() {
-    const refCount = myProfile?.referral_count || 0;
-    const step = refCount % 2;
-
-    const quests = [
-      {
-        icon: "👥",
-        title: t("questInviteTitle"),
-        reward: t("questInviteReward"),
-        prog: t("questInviteProg", step, refCount),
-        btn: t("questBtnGo"),
-        cls: "go",
-        action: "shareReferralToTelegram()"
-      },
-      {
-        icon: "👑",
-        title: t("questVipTitle"),
-        reward: t("questVipReward"),
-        prog: isMePremium ? "VIP Active" : "Free",
-        btn: t("questBtnGo"),
-        cls: "go",
-        action: "closeQuests(); openVipModal();"
-      }
-    ];
-
-    questListEl.innerHTML = quests.map(q => `
-      <div class="quest-item">
-        <div class="q-left">
-          <div class="q-icon">${q.icon}</div>
-          <div>
-            <div class="q-name">${q.title}</div>
-            <div class="q-reward">${q.reward}</div>
-            <div class="q-prog">${q.prog}</div>
-          </div>
-        </div>
-        <button class="q-btn ${q.cls}" onclick="${q.action}">${q.btn}</button>
-      </div>
-    `).join("");
-  }
-
-  init();
-</script>
+  </script>
 </body>
 </html>
